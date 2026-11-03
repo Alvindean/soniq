@@ -1,7 +1,7 @@
 {
   "version": 2,
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "node scripts/blog-qa.mjs",
   "outputDirectory": "public",
   "installCommand": "npm ci",
   "functions": {

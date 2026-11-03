@@ -504,3 +504,6 @@ body {
 .post-side { position: relative; top: auto; max-height: none; overflow: visible; align-self: stretch; }
 .post-side .side-banner { position: sticky; top: 76px; }
 @media (max-width: 1000px) { .post-side .side-banner { position: static; } }
+
+/* legacy in-article TOCs: the layout adds 01/02 counters, so drop the browser's 1./2. markers */
+.post-body nav.toc ol { list-style: none; padding-left: 0; }
