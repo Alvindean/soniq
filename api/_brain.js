@@ -2359,6 +2359,9 @@ function checkHitCraft(text) {
 }
 
 
+// CRAFT MOVES LAB — drop-in moves from _craft_moves.js (add more: node scripts/add-craft-move.js)
+try { Object.assign(LYRIC_CRAFT_UNIVERSAL, require('./_craft_moves.js')); } catch (e) { console.warn('[brain] craft moves not loaded:', e && e.message); }
+
 function buildLyricCraftNote(genre, mood, topic, substyle, crossGenre) {
   // Normalize mood: lowercase, turn hyphens/underscores into spaces, collapse
   // internal whitespace, pad with single spaces for word-boundary matching
