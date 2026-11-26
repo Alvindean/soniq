@@ -3321,12 +3321,15 @@ body.craft-advanced .craft-basic-only{display:none !important}
 // daily Redis hash field. NEVER throws — every call is wrapped + .catch'd so a
 // missing endpoint or offline network can never break app flow.
 // Allowed events: pageview, gen_started, gen_done, signup, anon_gen.
-window.pingPv = function(event){
+window.pingPv = function(event, extra){
   try {
+    // extra: optional {genre, mood} on gen_done — anonymous monthly trend counts.
+    var payload = { event: String(event || 'pageview'), path: location.pathname };
+    if (extra && typeof extra === 'object') { if (extra.genre) payload.genre = String(extra.genre).slice(0, 40); if (extra.mood) payload.mood = String(extra.mood).slice(0, 40); }
     fetch('/api/pv', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: String(event || 'pageview'), path: location.pathname }),
+      body: JSON.stringify(payload),
       keepalive: true
     }).catch(function(){});
   } catch(e){}
@@ -15496,7 +15499,7 @@ VIDEO PROMPT:
         });
     }
     // Analytics: a song landed. Fire gen_done always; anon_gen when no session.
-    try { window.pingPv && window.pingPv('gen_done'); } catch(e){}
+    try { window.pingPv && window.pingPv('gen_done', { genre: songParams && songParams.genre, mood: songParams && songParams.mood }); } catch(e){}
     if (_isAnonRun) {
       try { window.pingPv && window.pingPv('anon_gen'); } catch(e){}
       try { showAnonNudge(); } catch(e){}
