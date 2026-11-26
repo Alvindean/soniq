@@ -9232,7 +9232,7 @@ try { window.pingPv('pageview'); } catch(e){}
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
         <div>
           <div style="font-size:20px;font-weight:800;color:var(--tx1)">🔍 SEO &amp; Traffic</div>
-          <div id="seo-subtitle" style="font-size:12px;color:var(--tx3);margin-top:2px">Sitemap · first-party pageviews · Ubersuggest rankings snapshot</div>
+          <div id="seo-subtitle" style="font-size:12px;color:var(--tx3);margin-top:2px">Sitemap · first-party pageviews · Google Search Console (clicks, positions) · Ubersuggest (backlinks)</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-sm btn-teal" onclick="loadSEODashboard(true)">🔄 Refresh</button>
@@ -9248,7 +9248,7 @@ try { window.pingPv('pageview'); } catch(e){}
         </div>
         <div class="card" style="padding:12px;text-align:center" title="Organic keywords mysoniq.com ranks for (Ubersuggest, US, top 100)">
           <div id="seo-keywords-tracked" style="font-size:22px;font-weight:900;color:#60a5fa">—</div>
-          <div style="font-size:12px;color:var(--tx3);text-transform:uppercase">Ranking keywords</div>
+          <div id="seo-kw-label" style="font-size:12px;color:var(--tx3);text-transform:uppercase">Ranking keywords</div>
         </div>
         <div class="card" style="padding:12px;text-align:center" title="Mean Google position across ranking keywords (Ubersuggest)">
           <div id="seo-avg-position" style="font-size:22px;font-weight:900;color:#fbbf24">—</div>
@@ -9260,7 +9260,7 @@ try { window.pingPv('pageview'); } catch(e){}
         </div>
         <div class="card" style="padding:12px;text-align:center" title="Estimated monthly organic visits (Ubersuggest)">
           <div id="seo-est-traffic" style="font-size:22px;font-weight:900;color:#f97316">—</div>
-          <div style="font-size:12px;color:var(--tx3);text-transform:uppercase">Est. organic / mo</div>
+          <div id="seo-traffic-label" style="font-size:12px;color:var(--tx3);text-transform:uppercase">Est. organic / mo</div>
         </div>
         <div class="card" style="padding:12px;text-align:center" title="Domain authority · backlinks · referring domains (Ubersuggest)">
           <div id="seo-authority" style="font-size:22px;font-weight:900;color:#2dd4bf">—</div>
@@ -9272,7 +9272,7 @@ try { window.pingPv('pageview'); } catch(e){}
       <!-- Trend: monthly ranking keywords + est. traffic from the snapshot -->
       <div class="card" style="margin-bottom:16px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <div style="font-size:12px;font-weight:700;color:var(--tx1)">📈 Organic trend (keywords · est. visits / month)</div>
+          <div style="font-size:12px;font-weight:700;color:var(--tx1)"><span id="seo-trend-title">📈 Organic trend (keywords · est. visits / month)</span></div>
           <div id="seo-trend-note" style="font-size:12px;color:var(--tx4)"></div>
         </div>
         <div id="seo-trend" style="display:flex;align-items:flex-end;gap:6px;height:64px"></div>
@@ -9292,8 +9292,8 @@ try { window.pingPv('pageview'); } catch(e){}
                 <th style="padding:6px 8px;text-align:left">Keyword</th>
                 <th style="padding:6px 8px;text-align:center">Position</th>
                 <th style="padding:6px 8px;text-align:center">Change</th>
-                <th style="padding:6px 8px;text-align:right">Volume</th>
-                <th style="padding:6px 8px;text-align:right">Difficulty</th>
+                <th id="seo-kw-col4" style="padding:6px 8px;text-align:right">Volume</th>
+                <th id="seo-kw-col5" style="padding:6px 8px;text-align:right">Difficulty</th>
                 <th style="padding:6px 8px;text-align:left">Ranking page</th>
                 <th style="padding:6px 8px;text-align:center">Status</th>
               </tr>
@@ -9320,7 +9320,7 @@ try { window.pingPv('pageview'); } catch(e){}
                 <th style="padding:6px 8px;text-align:center">Type</th>
                 <th style="padding:6px 8px;text-align:right">Views (mo)</th>
                 <th style="padding:6px 8px;text-align:right">Views (all)</th>
-                <th style="padding:6px 8px;text-align:right">Est. organic/mo</th>
+                <th id="seo-pg-col5" style="padding:6px 8px;text-align:right">Est. organic/mo</th>
                 <th style="padding:6px 8px;text-align:left">Top keyword</th>
                 <th style="padding:6px 8px;text-align:center">Rank</th>
                 <th style="padding:6px 8px;text-align:center">Schema</th>
@@ -29849,12 +29849,17 @@ async function loadSEODashboard(force) {
   }
 }
 
+function _seoIsGSC() { return (_seo.data?.seo?.snapshot?.source || '') === 'Google Search Console'; }
+
 function renderSEOTiles() {
   const d = _seo.data || {}; const snap = d.seo?.snapshot; const ov = snap?.overview || {};
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = (v === null || v === undefined || v === '') ? '—' : v; };
   set('seo-pages-indexed', _seo.sitemap.length || null);
-  set('seo-keywords-tracked', snap ? (snap.keywords || []).length : null);
-  set('seo-avg-position', snap?.avg_position ?? null);
+  const gsc = _seoIsGSC();
+  set('seo-kw-label', gsc ? 'Google queries 28d' : 'Ranking keywords');
+  set('seo-traffic-label', gsc ? 'Google clicks 28d' : 'Est. organic / mo');
+  set('seo-keywords-tracked', snap ? (gsc ? (ov.organic ?? (snap.keywords || []).length) : (snap.keywords || []).length) : null);
+  set('seo-avg-position', snap ? (gsc ? (ov.avg_position ?? snap.avg_position) : snap.avg_position) ?? null : null);
   set('seo-total-views', d.traffic?.last_30d?.pageview ?? null);
   set('seo-est-traffic', ov.traffic ?? null);
   set('seo-authority', snap ? `${ov.domain_authority ?? '—'} · ${ov.backlinks ?? '—'} · ${ov.ref_domains ?? '—'}` : null);
@@ -29862,7 +29867,8 @@ function renderSEOTiles() {
   if (src) {
     const bits = [`Sitemap: ${_seo.sitemap.length} URLs.`];
     bits.push(`Pageviews: first-party beacon, ${d.traffic?.last_30d?.pageview ?? 0} in 30d (only pages carrying the beacon report — app, landing, blog, legal).`);
-    bits.push(snap ? `Rankings: ${escHtml(snap.source || 'snapshot')} · US · fetched ${new Date(snap.fetched_at).toLocaleString()}${snap.prev_fetched_at ? ` · changes vs ${new Date(snap.prev_fetched_at).toLocaleDateString()}` : ' · no earlier snapshot yet (changes appear after the next refresh)'}. Top 10: ${snap.top10 ?? 0} · pages 1–3: ${snap.page1_3 ?? 0}. Refresh = ask Claude "refresh the SONIQ SEO snapshot".`
+    if (snap && _seoIsGSC()) bits.push(`Google Search Console (real data, ${escHtml(snap.range || 'last 28 days')}): ${ov.clicks ?? 0} clicks · ${Number(ov.impressions || 0).toLocaleString()} impressions · CTR ${ov.ctr != null ? (ov.ctr * 100).toFixed(1) + '%' : '—'} · ${ov.organic ?? '—'} queries, ${ov.queries_top10 ?? '—'} in the top 10, ${ov.queries_11_20 ?? '—'} on page 2 · fetched ${new Date(snap.fetched_at).toLocaleString()}${snap.prev_fetched_at ? ` · changes vs ${new Date(snap.prev_fetched_at).toLocaleDateString()}` : ' · changes appear after the next weekly refresh'}. Links: ${escHtml(ov.links_source || 'Ubersuggest')} (estimate). Refresh = ask Claude "refresh the SONIQ SEO snapshot".`);
+    else bits.push(snap ? `Rankings: ${escHtml(snap.source || 'snapshot')} · US · fetched ${new Date(snap.fetched_at).toLocaleString()}${snap.prev_fetched_at ? ` · changes vs ${new Date(snap.prev_fetched_at).toLocaleDateString()}` : ' · no earlier snapshot yet (changes appear after the next refresh)'}. Top 10: ${snap.top10 ?? 0} · pages 1–3: ${snap.page1_3 ?? 0}. Refresh = ask Claude "refresh the SONIQ SEO snapshot".`
                    : '<b>No rankings snapshot stored yet</b> — ask Claude "refresh the SONIQ SEO snapshot".');
     src.innerHTML = bits.join(' ');
   }
@@ -29873,15 +29879,18 @@ function renderSEOTrend() {
   const trend = _seo.data?.seo?.snapshot?.trend || [];
   if (!el) return;
   if (!trend.length) { el.innerHTML = '<div style="color:var(--tx4);font-size:12px">No trend data in snapshot</div>'; if (lab) lab.innerHTML = ''; return; }
-  const maxK = Math.max(...trend.map(t => t.keywords || 0), 1), maxT = Math.max(...trend.map(t => t.traffic || 0), 1);
+  const gsc = _seoIsGSC(), kv = t => gsc ? (t.impressions || 0) : (t.keywords || 0);
+  const tt = document.getElementById('seo-trend-title');
+  if (tt) tt.textContent = gsc ? '📈 Google trend (impressions · clicks / month)' : '📈 Organic trend (keywords · est. visits / month)';
+  const maxK = Math.max(...trend.map(kv), 1), maxT = Math.max(...trend.map(t => t.traffic || 0), 1);
   el.innerHTML = trend.map(t => {
-    const hk = Math.max(2, Math.round((t.keywords || 0) / maxK * 60)), ht = Math.max(2, Math.round((t.traffic || 0) / maxT * 60));
-    return `<div title="${t.month}: ${t.keywords || 0} keywords · ${t.traffic || 0} est. visits" style="flex:1;display:flex;gap:2px;align-items:flex-end;height:60px">
+    const hk = Math.max(2, Math.round(kv(t) / maxK * 60)), ht = Math.max(2, Math.round((t.traffic || 0) / maxT * 60));
+    return `<div title="${t.month}: ${gsc ? kv(t).toLocaleString() + ' impressions · ' + (t.traffic || 0) + ' clicks' : (t.keywords || 0) + ' keywords · ' + (t.traffic || 0) + ' est. visits'}" style="flex:1;display:flex;gap:2px;align-items:flex-end;height:60px">
       <div style="flex:1;height:${hk}px;background:#60a5fa;border-radius:2px 2px 0 0"></div>
       <div style="flex:1;height:${ht}px;background:#f97316;border-radius:2px 2px 0 0"></div></div>`;
   }).join('');
   if (lab) lab.innerHTML = trend.map(t => `<div style="flex:1;text-align:center">${escHtml(String(t.month).slice(2))}</div>`).join('');
-  if (note) note.innerHTML = '<span style="color:#60a5fa">■</span> keywords &nbsp;<span style="color:#f97316">■</span> est. visits';
+  if (note) note.innerHTML = gsc ? '<span style="color:#60a5fa">■</span> impressions &nbsp;<span style="color:#f97316">■</span> clicks (Google)' : '<span style="color:#60a5fa">■</span> keywords &nbsp;<span style="color:#f97316">■</span> est. visits';
 }
 
 function renderSEOKeywords() {
@@ -29889,6 +29898,10 @@ function renderSEOKeywords() {
   if (!body) return;
   const snap = _seo.data?.seo?.snapshot;
   if (!snap) { body.innerHTML = '<tr><td colspan="7" style="padding:14px;color:var(--tx4)">No rankings snapshot stored yet.</td></tr>'; if (note) note.textContent = ''; return; }
+  const gsc = _seoIsGSC();
+  const h4 = document.getElementById('seo-kw-col4'), h5 = document.getElementById('seo-kw-col5');
+  if (h4) h4.textContent = gsc ? 'Impressions' : 'Volume';
+  if (h5) h5.textContent = gsc ? 'Clicks' : 'Difficulty';
   const rows = [...(snap.keywords || [])].sort((a, b) => (a.position ?? 999) - (b.position ?? 999));
   body.innerHTML = rows.map(k => {
     const [label, col] = _seoStatus(k.position);
@@ -29897,9 +29910,9 @@ function renderSEOKeywords() {
       <td style="padding:6px 8px;color:var(--tx1);font-weight:600">${escHtml(k.keyword || '')}</td>
       <td style="padding:6px 8px;text-align:center;color:var(--tx2);font-weight:700">${k.position ?? '—'}</td>
       <td style="padding:6px 8px;text-align:center">${ch}</td>
-      <td style="padding:6px 8px;text-align:right;color:var(--tx3)">${k.volume ?? '—'}</td>
-      <td style="padding:6px 8px;text-align:right;color:var(--tx4)">${k.difficulty ?? '—'}</td>
-      <td style="padding:6px 8px;color:var(--tx3)"><a href="${escHtml(k.path || '/')}" target="_blank" rel="noopener" style="color:var(--tx3)">${escHtml(k.path || '/')}</a></td>
+      <td style="padding:6px 8px;text-align:right;color:var(--tx3)">${(gsc ? k.impressions : k.volume) ?? '—'}</td>
+      <td style="padding:6px 8px;text-align:right;color:var(--tx4)">${(gsc ? k.clicks : k.difficulty) ?? '—'}</td>
+      <td style="padding:6px 8px;color:var(--tx3)">${k.path ? `<a href="${escHtml(k.path)}" target="_blank" rel="noopener" style="color:var(--tx3)">${escHtml(k.path)}</a>` : '—'}</td>
       <td style="padding:6px 8px;text-align:center"><span style="color:${col};font-weight:700">${label}</span></td>
     </tr>`;
   }).join('') || '<tr><td colspan="7" style="padding:14px;color:var(--tx4)">Snapshot has no ranking keywords.</td></tr>';
@@ -29912,7 +29925,7 @@ function _seoPagesRows() {
   const allMap = new Map((tp.all_time || []).map(x => [x.name, x.count]));
   const orgMap = new Map((snap?.top_pages || []).map(x => [x.path, x]));
   const kwByPath = new Map();
-  for (const k of (snap?.keywords || [])) { const p = k.path || '/'; const cur = kwByPath.get(p); if (!cur || (k.position ?? 999) < (cur.position ?? 999)) kwByPath.set(p, k); }
+  for (const k of (snap?.keywords || [])) { if (!k.path && _seoIsGSC()) continue; const p = k.path || '/'; const cur = kwByPath.get(p); if (!cur || (k.position ?? 999) < (cur.position ?? 999)) kwByPath.set(p, k); }
   const paths = new Set([..._seo.sitemap, ...monthMap.keys(), ...allMap.keys(), ...orgMap.keys()]);
   return [...paths].map(p => ({
     path: p, type: _seoPageType(p), in_sitemap: _seo.sitemap.includes(p),
@@ -29927,6 +29940,7 @@ function renderSEOPages() {
   if (!body) return;
   const q = (document.getElementById('seo-page-search')?.value || '').toLowerCase();
   const rows = _seoPagesRows().filter(r => !q || r.path.includes(q) || r.type.includes(q) || (r.top_keyword || '').toLowerCase().includes(q));
+  const pg5 = document.getElementById('seo-pg-col5'); if (pg5) pg5.textContent = _seoIsGSC() ? 'Google clicks 28d' : 'Est. organic/mo';
   const typeCol = { landing: '#f97316', app: '#a78bfa', blog: '#60a5fa', legal: 'var(--tx4)', page: 'var(--tx3)' };
   body.innerHTML = rows.map(r => `<tr style="border-bottom:1px solid var(--bg2)">
       <td style="padding:6px 8px"><a href="${escHtml(r.path)}" target="_blank" rel="noopener" style="color:var(--tx1);text-decoration:none">${escHtml(r.path)}</a>${r.in_sitemap ? '' : ' <span title="Not in sitemap.xml" style="color:#fbbf24">⚠</span>'}</td>
@@ -29940,7 +29954,7 @@ function renderSEOPages() {
     </tr>`).join('') || '<tr><td colspan="8" style="padding:14px;color:var(--tx4)">No pages match.</td></tr>';
   if (note) {
     const tp = _seo.data?.traffic?.top_pages || {};
-    note.textContent = `${rows.length} pages · views are first-party beacons (${tp.month || 'this month'} / all-time since the beacon shipped) — a 0 means no beacon hits, not necessarily no visitors · est. organic and keywords from the Ubersuggest snapshot.`;
+    note.textContent = `${rows.length} pages · views are first-party beacons (${tp.month || 'this month'} / all-time since the beacon shipped) — a 0 means no beacon hits, not necessarily no visitors · ${_seoIsGSC() ? 'Google clicks from Search Console (real, last 28 days).' : 'est. organic and keywords from the Ubersuggest snapshot.'}`;
   }
 }
 function filterSEOPages() { renderSEOPages(); }
