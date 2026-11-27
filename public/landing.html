@@ -149,15 +149,7 @@
             "name": "What does the publishing registration include?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Every song generated on SONIQ gets a copyright timestamp (SONIQ-ID). Pro and Founding members can register with BMI, ASCAP, or SESAC through Nu Wav Media LLC, receive an ISRC code, and enter a co-publishing agreement. Your writer's share is protected from song one."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What is the Early Founder pricing?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The first 500 members can lock in SONIQ Pro for $5/month forever. After those spots are claimed, the next tier is $9.99/month. The standard price is $19/month. Founding pricing is available while spots last."
+              "text": "Every song generated on SONIQ gets a copyright timestamp (SONIQ-ID). Pro and Studio members can register with BMI, ASCAP, or SESAC through Nu Wav Media LLC, receive an ISRC code, and enter a co-publishing agreement. Your writer's share is protected from song one."
             }
           },
           {
@@ -1853,15 +1845,6 @@
       <h2 class="section-title">Invest in your craft.</h2>
       <p class="section-sub">Start free. Scale when you're ready. Bring your own key and go unlimited.</p>
     </div>
-
-    <!-- Founding urgency banner — shown by JS when spots available -->
-    <div class="pricing-urgency-banner" id="pricing-urgency-banner">
-      <div class="pricing-urgency-inner">
-        <strong id="pricing-banner-text">Early Founder spots are going fast — lock in $5/mo</strong>
-        <a href="/app#account" id="pricing-banner-cta">Lock In $5/mo →</a>
-      </div>
-    </div>
-
     <div class="pricing-grid">
 
       <!-- FREE -->
@@ -1966,8 +1949,6 @@
         <a href="mailto:info@mysoniq.com?subject=Enterprise%20Inquiry" class="btn btn-outline-violet enterprise-cta">Contact Us →</a>
       </div>
     </div>
-
-    <p class="pricing-note" id="pricing-note-founding" style="display:none">🔥 Founding spots available — founding pricing available now.</p>
     <p style="text-align:center;color:var(--text-dim);font-size:0.8rem;margin-top:12px">Cancel anytime · No long-term contracts · Free plan always available</p>
   </section>
 
@@ -2153,7 +2134,7 @@
         { q: 'How is SONIQ different from ChatGPT for songwriting?', a: 'ChatGPT writes words. SONIQ writes songs — with the structural DNA of 30 genres baked in, music theory analysis (modes, chord psychology, key selection), production briefs your engineer can actually use, sync metadata for licensing, and publishing registration built in.' },
         { q: 'What is genre DNA?', a: 'Genre DNA is the set of structural rules that make a genre work — verse length, hook placement, BPM ranges, chord progressions, production conventions, and the outlier songs that broke the rules but still charted. SONIQ has this built in for 30 genres including Hip-Hop, R&B, Pop, Country, EDM, Latin, Singer-Songwriter, Afrobeats, K-Pop, and more.' },
         { q: 'Does SONIQ replace human songwriters?', a: 'No. SONIQ kills the blank page — it gives you the structural blueprint, the theory foundation, the production direction, and the sync metadata. The idea, the emotion, and the performance are still entirely yours. It\'s a tool for serious artists, not a replacement for them.' },
-        { q: 'What does the publishing registration include?', a: 'Every song gets a copyright timestamp (SONIQ-ID). Pro and Founding members can register with BMI, ASCAP, or SESAC through Nu Wav Media LLC, receive an ISRC code, and enter a co-publishing agreement. Your writer\'s share is protected from song one.' },
+        { q: 'What does the publishing registration include?', a: 'Every song gets a copyright timestamp (SONIQ-ID). Pro and Studio members can register with BMI, ASCAP, or SESAC through Nu Wav Media LLC, receive an ISRC code, and enter a co-publishing agreement. Your writer\'s share is protected from song one.' },
         { q: 'What are the paid plan options?', a: 'Entry is $9.99/mo — 10 songs/month, all 30 genres, Visual Prompts, Theory Analysis, and Social Media captions. Pro is $19/mo — 20 songs/month plus everything in Entry, Album Planner, Rap Lab, Version History, and batch generation. Studio is $49/mo — 50 songs/month, 100% publishing (split waived), PDF export, shareable briefs, and Artist Voice Profile. Enterprise is unlimited — for labels, publishers, and agencies who need serious volume. Contact info@mysoniq.com.' },
         { q: 'How does sync metadata work?', a: 'Music supervisors search catalogs by mood, BPM, instrumentation, and use case — not by listening to every song. SONIQ automatically generates mood tags, BPM range, instrumentation notes, and best-fit placement categories (TV drama, fitness, retail, trailer) with every song. Your catalog becomes searchable from day one.' },
         { q: 'How many songs can I generate for free?', a: 'Free accounts generate 3 free songs total to try across 6 core genres (Pop, Hip-Hop, R&B, Rock, Country, EDM). Entry gets 10/month, Pro gets 20/month, Studio gets 50/month — all with full Genre DNA, music theory, and production brief. Unlimited volume is Enterprise only.' },
@@ -2176,48 +2157,6 @@
         list.appendChild(el);
       });
     })();
-
-    // ── LIVE FOUNDING TIER COUNTER ──
-    (async function loadLiveFoundingCounter() {
-      try {
-        const res = await fetch('/api/founding');
-        if (!res.ok) return;
-        const data = await res.json();
-
-        const heroPill      = document.getElementById('hero-founding-pill');
-        const heroText      = document.getElementById('hero-founding-text');
-        const heroSpotsLeft = document.getElementById('hero-spots-left');
-
-        const urgencyBanner    = document.getElementById('pricing-urgency-banner');
-        const urgencyBannerTxt = document.getElementById('pricing-banner-text');
-        const urgencyBannerCta = document.getElementById('pricing-banner-cta');
-        const foundingNote     = document.getElementById('pricing-note-founding');
-
-        const currentTier = data.current_tier;
-
-        if (currentTier === 1) {
-          const t1 = data.tier1;
-          if (heroPill)      heroPill.style.display = 'inline-flex';
-          if (heroText)      heroText.textContent   = 'Early Founder — $5/mo';
-          if (heroSpotsLeft) heroSpotsLeft.textContent = t1.spots_left + ' spots left';
-          if (urgencyBanner)    urgencyBanner.classList.add('visible');
-          if (urgencyBannerTxt) urgencyBannerTxt.textContent = t1.spots_left + ' Early Founder spots remaining — lock in $5/mo';
-          if (urgencyBannerCta) { urgencyBannerCta.textContent = 'Lock In $5/mo →'; urgencyBannerCta.href = '/app#account'; }
-          if (foundingNote) foundingNote.style.display = 'block';
-        } else if (currentTier === 2) {
-          const t2 = data.tier2;
-          if (heroPill)      heroPill.style.display = 'inline-flex';
-          if (heroText)      heroText.textContent   = 'Founding Member — $9.99/mo';
-          if (heroSpotsLeft) heroSpotsLeft.textContent = t2.spots_left + ' spots left';
-          if (urgencyBanner)    urgencyBanner.classList.add('visible');
-          if (urgencyBannerTxt) urgencyBannerTxt.textContent = t2.spots_left + ' Founding Member spots remaining — lock in $9.99/mo';
-          if (urgencyBannerCta) { urgencyBannerCta.textContent = 'Lock In $9.99/mo →'; urgencyBannerCta.href = '/app#account'; }
-          if (foundingNote) foundingNote.style.display = 'block';
-        }
-        // tier 3 (all full) — no banner, Pro card already shows $19/mo
-      } catch (e) { /* fail silently */ }
-    })();
-
     // ── GENRE CYCLE (drives both "Now generating" pill + H1 flip) ──
     (function() {
       const genres = ['Hip-Hop', 'R&B', 'Afrobeats', 'Pop', 'Country', 'EDM', 'Latin', 'Drill', 'Trap', 'Neo-Soul', 'Rock', 'K-Pop', 'Reggaeton', 'Gospel', 'Metal'];

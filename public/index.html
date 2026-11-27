@@ -7293,9 +7293,6 @@ try { window.pingPv('pageview'); } catch(e){}
         <input type="checkbox" id="auth-terms-check" style="margin-top:2px;flex-shrink:0;accent-color:var(--amber)">
         <span>I agree to the <a href="/legal/terms.html" target="_blank" style="color:var(--amber)">Terms of Service</a> and <a href="/legal/privacy.html" target="_blank" style="color:var(--amber)">Privacy Policy</a></span>
       </label>
-      <div id="founding-offer" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#fb923c;display:none">
-        🔥 <strong>Early Founder</strong> — Early Founder rate — $5/mo · <span id="founding-spots">...</span> spots left
-      </div>
       <button class="btn btn-amber" onclick="authSignUp()" id="auth-signup-btn" style="width:100%;padding:10px;font-size:14px;margin-top:10px">Create Account</button>
     </div>
 
@@ -7415,14 +7412,6 @@ try { window.pingPv('pageview'); } catch(e){}
       <div class="upgrade-sub" id="upgrade-sub-text">Unlock more songs, all genres, and pro features.</div>
     </div>
 
-    <!-- Founding tier banner — shown when spots available -->
-    <div id="upgrade-founding-banner" class="upgrade-founding-banner" style="display:none">
-      <span class="ufb-icon" id="upgrade-tier-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
-      <span id="upgrade-tier-name">Early Founder — $5/mo forever</span>
-      <span class="ufb-badge" id="upgrade-tier-badge">Founding</span>
-      <div class="ufb-spots" id="upgrade-tier-spot"></div>
-    </div>
-
     <!-- Annual / Monthly toggle -->
     <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px">
       <span id="billing-label-monthly" style="font-size:12px;font-weight:700;color:var(--tx2);transition:color .2s">Monthly</span>
@@ -7477,8 +7466,6 @@ try { window.pingPv('pageview'); } catch(e){}
         <div class="uplan-cta">Go Studio →</div>
       </div>
     </div>
-
-    <div class="upgrade-urgency" id="upgrade-urgency" style="display:none">Founding spots going fast — <span id="upgrade-urgency-claimed">…</span> <span id="upgrade-urgency-suffix">of 500 claimed</span></div>
 
     <div class="upgrade-actions">
       <button class="upgrade-dismiss" onclick="closeUpgradeModal()">Maybe later</button>
@@ -20569,43 +20556,8 @@ async function openUpgradeModal() {
   // Update sub-text based on context
   const sub = document.getElementById('upgrade-sub-text');
   if (sub) sub.textContent = S.user ? 'Unlock more songs, all genres, and pro features.' : 'Sign in first, then pick your plan.';
-  // Show founding banner if spots available
-  try {
-    const res = await fetch('/api/founding');
-    if (!res.ok) return;
-    const data = await res.json();
-    const banner    = document.getElementById('upgrade-founding-banner');
-    const tierIcon  = document.getElementById('upgrade-tier-icon');
-    const tierName  = document.getElementById('upgrade-tier-name');
-    const tierSpot  = document.getElementById('upgrade-tier-spot');
-    const tierBadge = document.getElementById('upgrade-tier-badge');
-    const urgency        = document.getElementById('upgrade-urgency');
-    const urgencyClaimed = document.getElementById('upgrade-urgency-claimed');
-    const urgencySuffix  = document.getElementById('upgrade-urgency-suffix');
-    const t1SpotsLeft = data.tier1?.spots_left ?? 0;
-    const t2SpotsLeft = data.tier2?.spots_left ?? 0;
-    if (data.current_tier === 1 && t1SpotsLeft > 0) {
-      if (banner) banner.style.display = 'flex';
-      if (tierIcon) tierIcon.textContent = '🔥';
-      if (tierName) tierName.textContent = 'Early Founder — $5/mo forever';
-      if (tierBadge) tierBadge.textContent = 'Founding';
-      if (tierSpot) tierSpot.textContent = window.__soniqAdmin ? t1SpotsLeft + ' of 500 spots left (admin only)' : 'Limited founding spots';
-      if (urgencyClaimed) urgencyClaimed.textContent = 500 - t1SpotsLeft;
-      if (urgencySuffix) urgencySuffix.textContent = 'of 500 claimed';
-      if (urgency) urgency.style.display = window.__soniqAdmin ? '' : 'none';
-      currentCheckoutPlan = 'founding_t1';
-    } else if (data.current_tier === 2 && t2SpotsLeft > 0) {
-      if (banner) banner.style.display = 'flex';
-      if (tierIcon) tierIcon.textContent = '⚡';
-      if (tierName) tierName.textContent = 'Founding Member — Locked Rate';
-      if (tierBadge) tierBadge.textContent = 'Founding';
-      if (tierSpot) tierSpot.textContent = window.__soniqAdmin ? t2SpotsLeft + ' of 1500 spots left (admin only)' : 'Limited founding spots';
-      if (urgencyClaimed) urgencyClaimed.textContent = 500 + (1500 - t2SpotsLeft);
-      if (urgencySuffix) urgencySuffix.textContent = 'of 2000 founding spots claimed';
-      if (urgency) urgency.style.display = window.__soniqAdmin ? '' : 'none';
-      currentCheckoutPlan = 'founding_t2';
-    }
-  } catch (e) { /* silently fail — modal still shows */ }
+  // Founder offer retired 2026-11-27: the window always defaults to Pro.
+  currentCheckoutPlan = 'pro';
 }
 
 function startCheckoutPlan(plan) {
@@ -20634,7 +20586,7 @@ function toggleBillingCycle() {
     lm.style.color = 'var(--tx4)';
     la.style.color = 'var(--amber)';
     document.getElementById('uplan-creator-price').innerHTML = '$7<span>/mo</span><div style="font-size:12px;color:var(--green,#34d399);font-weight:700">$84/yr — save 30%</div>';
-    document.getElementById('uplan-pro-price').innerHTML = '$15<span>/mo</span><div style="font-size:12px;color:var(--green,#34d399);font-weight:700">$180/yr — save 21%</div>';
+    document.getElementById('uplan-pro-price').innerHTML = '$9.50<span>/mo</span><div style="font-size:12px;color:var(--green,#34d399);font-weight:700">$114/yr — save 50%</div>';
     document.getElementById('uplan-studio-price').innerHTML = '$39<span>/mo</span><div style="font-size:12px;color:var(--green,#34d399);font-weight:700">$468/yr — save 20%</div>';
   } else {
     dot.style.left = '3px';
@@ -20685,7 +20637,7 @@ async function startCheckout(variant) {
     if (!token) {
       if (S.user) ckErr('signed in but no session token', 0);
       // Not signed in — prompt sign-in instead of sending to payment link without a user account
-      if (btn) { btn.textContent = 'Lock In ' + (priceEl ? priceEl.outerHTML : '') + ' Forever →'; btn.disabled = false; }
+      if (btn) { btn.textContent = 'Continue to checkout →'; btn.disabled = false; }
       // Open auth modal so they can sign in first
       const authModal = document.getElementById('auth-modal');
       if (authModal) {
@@ -20733,7 +20685,7 @@ async function startCheckout(variant) {
     ckErr('client: ' + (e && e.message), 0);
     toast('⚠️ Checkout failed: ' + (e.message || 'unknown error'), 5000);
   } finally {
-    if (btn) { btn.textContent = 'Lock In ' + (priceEl ? priceEl.outerHTML : '') + ' Forever →'; btn.disabled = false; }
+    if (btn) { btn.textContent = 'Continue to checkout →'; btn.disabled = false; }
   }
 }
 
@@ -20758,31 +20710,7 @@ function _syncBillingButton() {
 }
 
 async function loadFoundingStatus() {
-  try {
-    const res = await fetch('/api/founding');
-    if (res.ok) {
-      const data = await res.json();
-      // Update founding offer element in auth modal
-      const offerEl = document.getElementById('founding-offer');
-      const spotsEl = document.getElementById('founding-spots');
-      if (offerEl && spotsEl) {
-        if (data.current_tier === 1) {
-          offerEl.innerHTML = '🔥 <strong>Early Founder</strong> — Early Founder rate — $5/mo · <span id="founding-spots">' + (data.tier1?.spots_left ?? '...') + '</span> spots left';
-          if (!window.__soniqAdmin) offerEl.innerHTML = '🔥 <strong>Early Founder</strong> — $5/mo forever · limited spots';
-          offerEl.style.display = '';
-          offerEl.style.color = '#fb923c';
-        } else if (data.current_tier === 2) {
-          offerEl.innerHTML = '⚡ <strong>Founding Member</strong> — Locked founding rate · <span id="founding-spots">' + (data.tier2?.spots_left ?? '...') + '</span> spots left';
-          if (!window.__soniqAdmin) offerEl.innerHTML = '⚡ <strong>Founding Member</strong> — locked founding rate · limited spots';
-          offerEl.style.display = '';
-          offerEl.style.color = '#a78bfa';
-        } else {
-          offerEl.style.display = 'none';
-        }
-      }
-    }
-  } catch (e) {}
-
+  // Founder offer retired 2026-11-27 (no public founder banner any more).
   // If user is logged in, also fetch their founding status and plan
   if (S.user) {
     try {
@@ -20845,9 +20773,8 @@ function renderProfileFoundingBadge() {
   if (!fs || !fs.is_founder) { wrap.style.display = 'none'; return; }
   if (fs.tier === 1) {
     badge.innerHTML = '<div class="founding-badge tier1">🔥 Early Founder</div>';
-  } else if (fs.tier === 2) {
-    badge.innerHTML = '<div class="founding-badge tier2">⚡ Founding Member</div>';
   } else {
+    // tier 2 = the $9.99 Entry plan's price since 2026-11-27: no founder badge.
     wrap.style.display = 'none';
     return;
   }

@@ -21,7 +21,6 @@ SONIQ is built and operated by Nu Wav Media LLC. Unlike full-track generators (S
 - **Entry ($9.99/mo)**: 10 songs a month.
 - **Pro ($19/mo)**: 20 songs a month.
 - **Studio ($49/mo)**: 50 songs a month.
-- **Founding ($5/mo)**: limited early-supporter tier, 20 songs a month.
 
 ## Free tools
 
