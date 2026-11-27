@@ -3325,7 +3325,7 @@ window.pingPv = function(event, extra){
   try {
     // extra: optional {genre, mood} on gen_done — anonymous monthly trend counts.
     var payload = { event: String(event || 'pageview'), path: location.pathname };
-    if (extra && typeof extra === 'object') { if (extra.genre) payload.genre = String(extra.genre).slice(0, 40); if (extra.mood) payload.mood = String(extra.mood).slice(0, 40); }
+    if (extra && typeof extra === 'object') { if (extra.genre) payload.genre = String(extra.genre).slice(0, 40); if (extra.mood) payload.mood = String(extra.mood).slice(0, 40); if (extra.reason) payload.reason = String(extra.reason).slice(0, 160); if (extra.plan) payload.plan = String(extra.plan).slice(0, 30); if (extra.status) payload.status = extra.status; }
     fetch('/api/pv', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -20565,6 +20565,7 @@ async function openUpgradeModal() {
   if (!modal) return;
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
+  try { window.pingPv && window.pingPv('upgrade_open'); } catch(e){}
   // Update sub-text based on context
   const sub = document.getElementById('upgrade-sub-text');
   if (sub) sub.textContent = S.user ? 'Unlock more songs, all genres, and pro features.' : 'Sign in first, then pick your plan.';
@@ -20675,11 +20676,14 @@ async function startCheckout(variant) {
   const btn = document.getElementById('upgrade-cta-btn');
   const priceEl = document.getElementById('upgrade-cta-price');
   if (btn) { btn.textContent = 'Loading…'; btn.disabled = true; }
+  const ckErr = (reason, status) => { try { window.pingPv && window.pingPv('checkout_error', { reason, plan, status }); } catch(e){} };
+  try { window.pingPv && window.pingPv('checkout_start', { plan }); } catch(e){}
 
   try {
     const session = S.supabase ? await S.supabase.auth.getSession() : null;
     const token = session?.data?.session?.access_token;
     if (!token) {
+      if (S.user) ckErr('signed in but no session token', 0);
       // Not signed in — prompt sign-in instead of sending to payment link without a user account
       if (btn) { btn.textContent = 'Lock In ' + (priceEl ? priceEl.outerHTML : '') + ' Forever →'; btn.disabled = false; }
       // Open auth modal so they can sign in first
@@ -20700,6 +20704,7 @@ async function startCheckout(variant) {
         body: JSON.stringify({ plan }),
       });
     } catch (netErr) {
+      ckErr('network: ' + (netErr && netErr.message), 0);
       // API unreachable: a Payment Link is an acceptable fallback ONLY for the
       // exact plan (never substitute Pro for Studio) — the webhook attributes
       // link purchases by checkout email + price.
@@ -20710,18 +20715,22 @@ async function startCheckout(variant) {
     }
     const data = await resp.json().catch(() => ({}));
     if (resp.ok && data.url) {
+      try { window.pingPv && window.pingPv('checkout_redirect', { plan }); } catch(e){}
       window.location.href = data.url;
       return;
     }
     if (resp.status === 401) {
+      ckErr('session expired (401)', 401);
       // Token expired (7-day TTL): re-authenticate, don't sell blind via a link.
       const authModal = document.getElementById('auth-modal');
       if (authModal) { authModal.classList.add('open'); document.body.style.overflow = 'hidden'; }
       toast('Please sign in again to continue to checkout.', 4000);
       return;
     }
+    ckErr(data.error || ('HTTP ' + resp.status), resp.status);
     toast('⚠️ ' + (data.error || ('Checkout failed (HTTP ' + resp.status + ')')), 5000);
   } catch (e) {
+    ckErr('client: ' + (e && e.message), 0);
     toast('⚠️ Checkout failed: ' + (e.message || 'unknown error'), 5000);
   } finally {
     if (btn) { btn.textContent = 'Lock In ' + (priceEl ? priceEl.outerHTML : '') + ' Forever →'; btn.disabled = false; }
@@ -28380,6 +28389,10 @@ function renderAdminTraffic(tr) {
     ['gen_done',    '✅ Generations finished'],
     ['anon_gen',    '👤 Anonymous first-song gens'],
     ['song_saved',  '💾 Songs saved'],
+    ['upgrade_open',      '💳 Pricing window opened'],
+    ['checkout_start',    '🛒 Buy pressed'],
+    ['checkout_redirect', '➡️ Sent to Stripe'],
+    ['checkout_error',    '⚠️ Checkout errors'],
   ];
   const t = tr.today || {}, w7 = tr.last_7d || {}, w30 = tr.last_30d || {};
   body.innerHTML = METRICS.map(([k, label]) => `<tr style="border-bottom:1px solid var(--bg2)">
