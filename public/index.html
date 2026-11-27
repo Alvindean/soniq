@@ -20608,11 +20608,8 @@ const STRIPE_PAYMENT_LINKS = {
   pro_annual:         '', // TODO: Create in Stripe → $180/yr recurring
   studio:             '', // TODO: Create in Stripe → $39/mo recurring
   studio_annual:      '', // TODO: Create in Stripe → $348/yr recurring
-  // Legacy founding links (still work for grandfathered users)
-  founding_t1:        'https://buy.stripe.com/4gM14o8D32eI1Ja2Kn5Vu09',
-  founding_t1_annual: 'https://buy.stripe.com/5kQcN606xdXq4Vmet55Vu0a',
-  founding_t2:        'https://buy.stripe.com/cNi00k8D36uY0F64Sv5Vu0b',
-  founding_t2_annual: 'https://buy.stripe.com/9B6eVe3iJ06AfA04Sv5Vu0c',
+  // Founder + old Entry links removed 2026-11-27: they sold retired prices the
+  // webhook no longer maps to a plan. No link = 'try again' toast instead.
 };
 
 // Tracks which plan is currently shown in the upgrade modal — set by loadUpgradeTier()
