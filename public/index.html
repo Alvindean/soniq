@@ -13476,6 +13476,15 @@ function apiErrHtml(msg, errCode) {
   const isKey = m.includes('api key') || m.includes('configured') || m.includes('rejected') || m.includes('authentication');
   const isRate = m.includes('rate limit') || m.includes('429');
   const isOverload = m.includes('overloaded') || m.includes('529');
+  // Billing / key fixes only make sense for someone using their OWN API key.
+  // On the hosted account a provider failure is ours to fix: never show
+  // customers raw provider errors or "add credits at openrouter.ai".
+  const ownKey = !!(_soniqKey && _soniqKey !== 'server-side');
+  const isProvider = isCredits || isKey || /anthropic|openrouter|workers ai|proxy error|x-api-key/.test(m);
+  if (!ownKey && isProvider && !isAuthRequired && !isLimitReached) {
+    console.error('[SONIQ] provider error:', msg);
+    return '<div style="padding:20px;color:var(--red);font-size:13px;line-height:1.8;font-family:var(--font)">⚠️ The songwriter hit a snag on our end, not yours. Please try again in a minute.</div>';
+  }
   let hint = '';
   if (isAuthRequired) {
     hint = '<br><br><button class="btn btn-amber" onclick="openAuth(\'Create your free account — 3 free songs to try\')" style="margin-top:6px;font-size:13px">Create Free Account</button>';
