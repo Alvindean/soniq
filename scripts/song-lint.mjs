@@ -15,10 +15,12 @@ const lyrics = (txt.split('## Lyrics\n')[1] || '');
 const lines = lyrics.split('\n').map(l => l.trim()).filter(Boolean);
 
 // Split into sections
+// Section header: plain "[Chorus]" or SONIQ brain format "[Chorus | Singer] [Male Vocal] [Sung]".
+const SEC_RE = /^\[(Intro|Verse(?: \d)?|Pre-Chorus|Chorus|Final Chorus|Bridge(?: Part \d)?|Breakdown|Break|Interlude|Outro|End)(?:\s*\|[^\]]*)?\](?:\s*\[[^\]]*\])*$/i;
 const sections = []; let cur = null;
 for (const l of lines) {
-  const m = l.match(/^\[(Intro|Verse[^\]]*|Pre-Chorus|Chorus|Final Chorus|Bridge[^\]]*|Breakdown|Break|Interlude|Outro|End)\]$/i);
-  if (m) { cur = { name: m[1], body: [] }; sections.push(cur); continue; }
+  const m = l.match(SEC_RE);
+  if (m) { cur = { name: m[1], header: l, body: [] }; sections.push(cur); continue; }
   if (cur) cur.body.push(l);
 }
 const isTag = l => /^\[.*\]$/.test(l);
@@ -31,7 +33,7 @@ check('style_no_negative_phrasing', !/\bno\s+(distorted|key|long|choir|drums|gui
 check('style_no_deep_vs_fry_conflict', !(/\bdeep\b/i.test(style) && /vocal fry/i.test(style)), 'deep vs vocal fry average out');
 check('style_vocal_first', /^[^.]*\b(growl|vocal|vox|voice|singer|rap)/i.test(style), 'vocal descriptor must lead the style');
 
-const longTags = lines.filter(isTag).filter(t => t.slice(1, -1).split(/\s+/).length > 6);
+const longTags = lines.filter(isTag).filter(l => !SEC_RE.test(l)).filter(t => t.slice(1, -1).split(/\s+/).length > 6);
 check('tags_max_6_words', longTags.length === 0, longTags.slice(0, 3).join(' | ') || 'ok');
 
 const pre = sections.filter(s => /pre-chorus/i.test(s.name));
@@ -58,7 +60,19 @@ const trade = sections.filter(s => s.body.some(l => isTag(l) && /trade/i.test(l)
 check('trade_lines_voice_tagged', trade.length === 0, 'a "trade" with no per-line [Growl]/[Rapper] tags = one voice sings it all');
 const fc = sections.find(s => /final chorus/i.test(s.name));
 check('final_chorus_same_key_tag', !fc || fc.body.some(l => isTag(l) && /same key/i.test(l)), 'final chorus needs a same-key anchor');
-const isSection = l => /^\[(Intro|Verse[^\]]*|Pre-Chorus|Chorus|Final Chorus|Bridge[^\]]*|Breakdown|Break|Interlude|Outro|End)\]$/i.test(l);
+const isSection = l => SEC_RE.test(l);
+// SONIQ brain checks (free, deterministic): voices labelled per section, continuity.
+try {
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  const _w = console.warn; console.warn = () => {};
+  const B = require('../api/_brain.js'); console.warn = _w;
+  const cast = B.checkCast(lyrics);
+  check('brain_cast_labelled', cast.ok, `performers ${cast.performers.join('+') || 'none'}, ${cast.labelled}/${cast.sections} headers labelled`);
+  const cont = B.checkContinuity(lyrics);
+  check('brain_continuity', cont.ok !== false, (cont.findings || []).slice(0, 2).map(f => f.message || f).join(' | '));
+  if (/rap/i.test(style) && /(growl|sing)/i.test(style)) check('brain_two_voices_found', cast.performers.length >= 2, `brain sees: ${cast.performers.join(', ') || 'none'}`);
+} catch (e) { check('brain_loaded', false, 'could not load api/_brain.js: ' + e.message); }
 let run = 0, maxRun = 0; for (const l of lines) { if (isSection(l)) continue; run = isTag(l) ? run + 1 : 0; maxRun = Math.max(maxRun, run); }
 check('max_2_tags_stacked', maxRun <= 2, `${maxRun} tags stacked`);
 
