@@ -97,6 +97,7 @@
     { p: 'soundraw', name: 'Soundraw', domain: 'soundraw.io', line: 'Royalty-free AI beats to write over.' },
     { p: 'splice', name: 'Splice', domain: 'splice.com', line: 'Samples, loops and presets for your productions.' },
     { p: 'descript', name: 'Descript', domain: 'descript.com', line: 'Edit music videos, lyric videos and podcasts by editing text.' },
+    { p: 'synthesys', name: 'Synthesys', domain: 'synthesys.io', url: 'https://synthesys.io/?via=alvindean', line: 'AI voiceovers and talking avatars for your music videos and promos.' },
     { p: 'hostgator', name: 'HostGator', domain: 'hostgator.com', line: 'Your own artist website and domain: music, merch, EPK and email list.' }
   ];
   // Pianoforall only where piano helps the reader: songwriting, genre and theory
@@ -108,7 +109,7 @@
   }
   side.insertAdjacentHTML('beforeend', '<div class="side-card side-tools"><div class="side-kicker">TOOLS WE ACTUALLY USE</div>' +
     tools.map(function (t) {
-      return '<a class="tool-card" href="' + API + '/api/aff?p=' + t.p + '&ref=' + esc(ref) + '" target="_blank" rel="nofollow sponsored noopener">' +
+      return '<a class="tool-card" href="' + (t.url ? esc(t.url) : API + '/api/aff?p=' + t.p + '&ref=' + esc(ref)) + '" target="_blank" rel="nofollow sponsored noopener">' +
         '<img class="tool-logo" src="/blog/logo-' + t.p.replace('partner', '') + '.png" alt="' + esc(t.name) + ' logo" width="40" height="40" loading="lazy">' +
         '<div><div class="tool-name">' + esc(t.name) + ' <span>→</span></div><div class="tool-line">' + esc(t.line) + '</div></div></a>';
     }).join('') +
