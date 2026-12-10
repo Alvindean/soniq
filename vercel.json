@@ -47,6 +47,195 @@
       }
     },
     {
+      "src": "/blog/ai-lyric-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/rap-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-rap-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/rap-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-rap-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/freestyle-rap-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-rap-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/how-to-use-a-rap-lyrics-generator-rhyme/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-rap-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/suno-prompts-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/suno-prompt-generator"
+      }
+    },
+    {
+      "src": "/blog/birthday-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/personalized-song-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/wedding-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/personalized-song-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/anniversary-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/personalized-song-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/worship-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/personalized-song-lyrics-generator"
+      }
+    },
+    {
+      "src": "/blog/metal-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-metal-song.html"
+      }
+    },
+    {
+      "src": "/blog/country-song-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-country-song"
+      }
+    },
+    {
+      "src": "/blog/drill-rap-lyrics-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-drill-song"
+      }
+    },
+    {
+      "src": "/blog/trap-bars-triplets-hooks-more-with-free-generator/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-trap-song.html"
+      }
+    },
+    {
+      "src": "/blog/how-to-make-a-duet-in-suno-2/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-make-a-duet-in-suno"
+      }
+    },
+    {
+      "src": "/blog/best-halloween-songs-of-all-time-2/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/best-halloween-songs-of-all-time"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-song-lyrics-for-beginners/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-song-lyrics"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-a-song-for-beginners/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-song"
+      }
+    },
+    {
+      "src": "/blog/songwriting-tips-lyrics/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/songwriting-tips"
+      }
+    },
+    {
+      "src": "/blog/free-songwriting-ai-online/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/ai-songwriter-free"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-an-r-b-song/?",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-rnb-song.html"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-a-blues-song\\.html",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-blues-song"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-a-gospel-song\\.html",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-gospel-song"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-a-rock-song\\.html",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-rock-song"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-country-song\\.html",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-a-country-song"
+      }
+    },
+    {
+      "src": "/blog/how-to-write-afrobeats-song\\.html",
+      "status": 301,
+      "headers": {
+        "Location": "/blog/how-to-write-an-afrobeats-song"
+      }
+    },
+    {
       "src": "/robots.txt",
       "dest": "/robots.txt"
     },
