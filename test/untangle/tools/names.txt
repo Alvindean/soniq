@@ -1,0 +1,56 @@
+1 genre-bible GENRE_BIBLE — per-genre DNA, structure, core rules, counter-melody and vocables
+221 vocables-theory Vocable theory (cross-genre hook fillers), formula laws and the music theory bible
+452 substyle-notes Per-substyle writing notes
+700 substyle-suno Per-substyle Suno style tags
+961 rap-adlibs-comedy Rap Lab regional ad-libs and comedy modes
+1023 lyric-craft LYRIC_CRAFT_UNIVERSAL — the universal lyric technique toolkit (+ Craft Moves Lab)
+1526 hit-craft-core Director's Pass and the Hit Craft core rules
+1640 hit-craft-lens Hit Craft per-genre lenses
+2027 hit-craft-tuning Hit Craft substyle tuning, labels and the final check
+2392 anti-cliche Banned cliche rhyme chains, anti-cliche note and the craft firewall
+2591 prince-method Metaphor balance and the Prince Method (melodic unity)
+2787 melody-moves Anti-drop, chorus-in-intro, one-note melody and the interval-emotion map
+3071 groove-moves Pop drop, tresillo and melodic bassline
+3222 metaphor-palette Per-genre metaphor palettes and cross-style borrows
+3598 melodic-cliches Melodic cliche bank and speed gears
+3846 lyric-tiers Lyric tier system (radio / street / conscious / archival)
+4055 velocity-region Emotional velocity and the region bible
+4389 academia-edge Music academia frameworks and edge mode
+4592 blend-structures Secondary style blend bible and song structures
+4845 fusion-labels Fusion data and genre labels
+5022 agents-lucky Genre agents and the Lucky roll pools
+5362 brackets-utils Substyle brackets, bracket instructions and small shared helpers
+5653 archetypes-sections Bridge, outro, intro, interlude and modulation archetypes
+5919 staging Verse-2 escalation, entry-point and setting lenses, staging and continuity
+6171 flow-craft Flow, signature and era craft layers
+6403 style-craft Style and retro craft layers, phrasing transplant and the craft assembler
+6620 archetypes-hooks Pre/post-chorus and hook archetypes, rhyme schemes and era vocabulary
+6827 genre-gates Emotional arcs, syllable budgets and per-move genre gates
+7033 production-kb Production knowledge base (FX, plugins, mastering, intensity overlays)
+7325 adlib-bible Ad-lib bible and vocal stack profiles
+7615 adlib-notes Mood ad-lib overlays, ad-lib, vocal stack and breath notes
+7958 hit-references Genre hit references, top-tier note and production archetypes
+8210 section-dna Genre section DNA
+8607 song-helpers Helpers for buildSongPrompt (archetype picks, rhythm feel, era notes)
+8817 song-prompt buildSongPrompt — the main song prompt
+9495 crossover Genre substyle lists, crossover taxonomy and Suno tag artist scrub
+9777 lucky-prompt buildLuckyPrompt — the I'm-Feeling-Lucky roll
+10086 punchline-craft Punchline craft tools
+10232 genre-craft-toolkits Per-genre craft toolkits
+10609 rap-styles Genre craft note and Rap Lab styles
+10909 producer-viral Off-the-top, producer templates and viral producer mode
+11162 rap-lab-notes Sample hook, producer template, featured guest and shared Rap Lab notes
+11342 rap-lab-prompt buildRapLabPrompt — the Rap Lab prompt
+11609 variants Sync bible and the variant prompts
+11971 feedback-edit Feedback coach and smart lyric editor prompts
+12125 song-blend Song Blend prompt
+12424 intelligence-breath Prompt intelligence, production data and breath profiles
+12658 suno-settings Suno generation settings and v6 edit directives
+12952 prism-dials PRISM genre, subject, flip and metaphor dials
+13317 prism-phrases PRISM phrase dial, extended pools and scoring
+13657 prism-song-prompt PRISM song prompt (concept brief → buildSongPrompt)
+13727 contract-cast Style/lyric contract check and cast presets
+13878 homophones Hit Craft system moves and homophone stacks
+14012 craft-notes Momentum lenses and the per-genre craft notes assembler
+14159 hit-craft-close Hit Craft close wrapper for the song prompt builders
+14196 pitch-writer Idea briefs and the pitch writer

@@ -1,0 +1,4 @@
+buildHitCraftFinalCheck hit-craft-final:The_Hit_Craft_final_check_appended_to_song_and_variant_prompts
+HIT_CRAFT_FINAL_CHECK hit-craft-final
+buildWordplayNote craft-notes
+buildVariantWordplayNote craft-notes
