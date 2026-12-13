@@ -22,4 +22,17 @@ function countSong(plan, userId) {
   redisIncrExpire(usageKey(plan, userId), ttl);
 }
 
-module.exports = { getThisMonth, usageKey, songsUsed, countSong };
+// flow-score calls: a monthly counter of their own (never counted as songs).
+function scoreKey(userId) {
+  return `soniq:ratelimit:scores:${userId}:${getThisMonth()}`;
+}
+
+async function scoresUsed(userId) {
+  return parseInt(await redisGet(scoreKey(userId)) || '0', 10);
+}
+
+function countScore(userId) {
+  redisIncrExpire(scoreKey(userId), 32 * 24 * 3600);
+}
+
+module.exports = { getThisMonth, usageKey, songsUsed, countSong, scoreKey, scoresUsed, countScore };

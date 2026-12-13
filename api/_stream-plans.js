@@ -1,6 +1,7 @@
 // Plan tables and plan-gated feature sets for /api/stream.
 
-// free = 3 lifetime songs (trial); paid = monthly
+// free = 3 lifetime songs (trial); paid = monthly.
+// The one plan table: /api/generate reads it too (via _gen-gate.js).
 const PLAN_LIMITS = {
   free:                3,    // lifetime trial
   founding_t1:         20,   // per month ($5 early founder)
@@ -12,6 +13,8 @@ const PLAN_LIMITS = {
   studio:              50,   // per month ($49)
   studio_annual:       50,
   founding:            50,   // legacy
+  starter:             10,   // legacy
+  starter_annual:      10,
 };
 
 // Minimum quality score per plan (0 = no guarantee)

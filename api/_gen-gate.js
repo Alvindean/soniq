@@ -1,18 +1,12 @@
 // Who may generate on /api/generate: plan lookup and the song limit.
-// Shared by flow-song and the standard path (flow-score is not metered).
+// Shared by flow-song, flow-score and the standard path.
 const { ADMIN_EMAILS, profilePlan } = require('./_lib-http');
-const { songsUsed, countSong } = require('./_lib-usage');
+const { songsUsed, countSong, scoresUsed, countScore } = require('./_lib-usage');
+const { PLAN_LIMITS } = require('./_stream-plans');
 
-// Must match stream.js — generate.js is a fallback path for the same users.
-const PLAN_LIMITS = {
-  free:                3,   // lifetime trial
-  founding_t1:         20,  founding_t1_annual: 20,
-  founding_t2:         10,  founding_t2_annual: 10,
-  pro:                 20,  pro_annual:         20,
-  studio:              50,  studio_annual:      50,
-  founding:            50,
-  starter: 10, starter_annual: 10, // legacy
-};
+// Scores (flow-score) get their own monthly allowance, separate from songs.
+const SCORES_PER_SONG = 5;
+const FREE_SCORES = 15;
 
 // ctx plus { plan, limit }. Whitelisted admin emails become studio and
 // skip limits (isAdmin: true).
@@ -41,4 +35,23 @@ function recordUsage(ctx) {
   if (isMetered(ctx)) countSong(ctx.plan, ctx.user.id);
 }
 
-module.exports = { withPlan, limitReached, recordUsage };
+// This month's flow-score allowance: 5 per song in the plan (free: 15).
+function scoreLimit(ctx) {
+  return ctx.plan === 'free' ? FREE_SCORES : ctx.limit * SCORES_PER_SONG;
+}
+
+// Sends a 429 and returns true when this month's scores are used up.
+async function scoreLimitReached(ctx, res) {
+  if (!isMetered(ctx)) return false;
+  const limit = scoreLimit(ctx);
+  if (await scoresUsed(ctx.user.id) < limit) return false;
+  res.status(429).json({ error: 'score_limit_reached', message: 'Monthly score limit reached. It resets next month.', limit, plan: ctx.plan });
+  return true;
+}
+
+// Counts one score after a success (fire-and-forget).
+function recordScore(ctx) {
+  if (isMetered(ctx)) countScore(ctx.user.id);
+}
+
+module.exports = { withPlan, limitReached, recordUsage, scoreLimitReached, recordScore };
