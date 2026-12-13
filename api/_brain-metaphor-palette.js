@@ -329,7 +329,7 @@ const CROSS_STYLE_METAPHOR_BORROWS = {
   }
 };
 
-function _metaPaletteStage1(c) {
+function _metaPaletteSample(c) {
   const { palette } = c;
 
   // Sample 4 random families (Fisher-Yates) so each generation differs.
@@ -342,7 +342,7 @@ function _metaPaletteStage1(c) {
   return { sampled };
 }
 
-function _metaPaletteStage2(c) {
+function _metaPaletteBorrows(c) {
   const { fusionGenre, norm } = c;
 
   // Cross-style borrow section. Lucky-style fusions arrive with a fixed key
@@ -377,8 +377,8 @@ function buildMetaphorPaletteNote(genre, fusionGenre) {
   const palette = GENRE_METAPHOR_PALETTE[norm];
   if (!palette) return '';
   const c = { genre, fusionGenre, norm, palette };
-  Object.assign(c, _metaPaletteStage1(c));
-  Object.assign(c, _metaPaletteStage2(c));
+  Object.assign(c, _metaPaletteSample(c));
+  Object.assign(c, _metaPaletteBorrows(c));
   const { sampled, borrowSection } = c;
   return '\n\n🎨 METAPHOR PALETTE — expand the surface area beyond obvious defaults:\n\n' +
     'Each family carries a SENTIMENT (the feeling). ANY image from a family lands the same emotional truth — so VARY the surface across the verse instead of mining one image. These are seeds, not requirements; expand them with your own images that share the sentiment.\n\n' +

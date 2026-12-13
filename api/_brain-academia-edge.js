@@ -161,7 +161,7 @@ const EDGE_GENRE_PROFANITY_DEFAULTS = {
   gospel: 'zero', children: 'zero', tvmusical: 'zero', parody: 'low', comedy: 'medium'
 };
 
-function _edgeStage1(c) {
+function _edgeRegisterGuide(c) {
   const { profanityCeiling } = c;
   // Profanity register typology — the LLM picks intentionally based on song mood and ceiling.
   const registerGuide = profanityCeiling === 'high' ?
@@ -189,7 +189,7 @@ function buildEdgeNote(edgeMode, lyricTier, genre) {
 - This song must feel risked, not safe.`;
   }
   const c = { edgeMode, lyricTier, genre, profanityCeiling };
-  Object.assign(c, _edgeStage1(c));
+  Object.assign(c, _edgeRegisterGuide(c));
   const { registerGuide } = c;
   return `
 

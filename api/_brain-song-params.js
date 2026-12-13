@@ -1,6 +1,6 @@
 // SONIQ Brain — buildSongPrompt input readers (one default per parameter, read in the original order). (A part of _brain.js, which exports everything.)
 
-function _songParams1(params) {
+function _songCoreParams(params) {
   const {
     genre = 'pop',
     topic: rawTopic = '',
@@ -18,7 +18,7 @@ function _songParams1(params) {
   return { genre, rawTopic, rawMood, rawVocal, structure, era, length, quality, theoryLevel, mode, substyle, hookStyle };
 }
 
-function _songParams2(params) {
+function _songVoiceParams(params) {
   const {
     voice = {},
     albumTrack = null,
@@ -36,7 +36,7 @@ function _songParams2(params) {
   return { voice, albumTrack, blend, bracketMode, ageGroup, emotionalArc, seedLine, syllableCap, platform, avoidPatterns, avoidHookPatterns, avoidPhrases };
 }
 
-function _songParams3(params) {
+function _songMelodyParams(params) {
   const {
     dualPerspective = false,
     platinum = false,
@@ -54,7 +54,7 @@ function _songParams3(params) {
   return { dualPerspective, platinum, freestyleMode, melodicUnity, breakRule, eraUndertone, antiDrop, tresillo, melodicCliche, bassOstinato, chorusIntro, oneNoteMelody };
 }
 
-function _songParams4(params) {
+function _songModeParams(params) {
   const {
     popDrop = 'auto', // Wave 5r — Chorus-in-intro + One-note melody + Pop drop
     intervalMap = 'auto',          // Wave 5s — Carole King interval-emotion map (melodic direction)
@@ -72,7 +72,7 @@ function _songParams4(params) {
   return { popDrop, intervalMap, offTheTopMode, producerTemplate, viralMode, sampleHookMode, graftGenre, graftSection, invertCounter, featuredGuest, coachInstruction, originalLyrics };
 }
 
-function _songParams5(params) {
+function _songCraftParams(params) {
   const {
     aggression = '',
     genreCraft = [],
@@ -85,4 +85,4 @@ function _songParams5(params) {
   return { aggression, genreCraft, punchlineCraft, swing, syllableDensity, southpaw, leanBrief };
 }
 
-module.exports = { _songParams1, _songParams2, _songParams3, _songParams4, _songParams5 };
+module.exports = { _songCoreParams, _songVoiceParams, _songMelodyParams, _songModeParams, _songCraftParams };

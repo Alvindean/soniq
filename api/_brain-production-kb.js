@@ -235,7 +235,7 @@ const LYRIC_TIER_SUNO_MODIFIERS = {
 // Compose the production note injected into the LLM prompt. Genre-authentic,
 // mood-overlaid, aggression-overlaid (hip-hop), tier-overlaid. Returns '' if
 // no FX/mastering data exists for the genre (defensive fallback).
-function _prodNoteStage1(c) {
+function _prodNoteOverlays(c) {
   const { mood, aggression, genre, lyricTier } = c;
 
   // Word-boundary match — handles multi-select moods like "Emotional + Hopeful"
@@ -266,7 +266,7 @@ function _prodNoteStage1(c) {
   return { moodKey, moodOverlay, aggrKey, aggrOverlay, tierKey, tierOverlay };
 }
 
-function _prodNoteStage2(c) {
+function _prodNoteOverlayText(c) {
   const { moodKey, moodOverlay, aggrKey, aggrOverlay, tierKey, tierOverlay, genre, mood, opts } = c;
 
   const fmtOverlay = (label, obj) =>
@@ -291,8 +291,8 @@ function buildProductionNote(genre, mood, aggression, lyricTier, opts = {}) {
   const mst = MASTERING_TARGETS[genre] || {};
   if (!fx.reverb && !mst.lufs) return '';
   const c = { genre, mood, aggression, lyricTier, opts, fx, mst };
-  Object.assign(c, _prodNoteStage1(c));
-  Object.assign(c, _prodNoteStage2(c));
+  Object.assign(c, _prodNoteOverlays(c));
+  Object.assign(c, _prodNoteOverlayText(c));
   const { overlays, tresilloNote } = c;
   return `\n\n🎛️ PRODUCTION DNA — fold this concrete vocabulary into the SONG PROMPT "Texture" line and the PRODUCTION BRIEF blocks. Generic descriptors ("warm production") are not enough — Suno needs specific FX choices to produce the right sound:
 • REVERB: ${fx.reverb || 'medium hall'}

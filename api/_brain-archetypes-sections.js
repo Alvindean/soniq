@@ -218,7 +218,7 @@ const GENRE_MODULATION_PREFS = {
 //    matched to genre and tagged tension vs momentum. Returns '' when the song
 //    should stay in one key: genre fire miss, no bridge/chorus to pivot around,
 //    freestyle bars, or a key-moving hookStyle already owns the lift.
-function _modulationStage1(c) {
+function _modulationMove(c) {
   const { prefs, hasBridge, mood } = c;
                         // nothing to pivot around
 
@@ -250,7 +250,7 @@ function _modulationStage1(c) {
   return { _ma, jobLabel };
 }
 
-function _modulationStage2(c) {
+function _modulationKeyLine(c) {
   const { key } = c;
   const keyLine = key ? ` Home key for this song: ${key} — work the move relative to it.` : '';
   return { keyLine };
@@ -271,8 +271,8 @@ function buildModulationNote({ genre, mood, structStr, key, hookStyle, freestyle
   const hasChorus = /chorus|hook|refrain/i.test(ss);
   if (!hasBridge && !hasChorus) return '';
   const c = { genre, mood, structStr, key, hookStyle, freestyleMode, mode, prefs, hasBridge };
-  Object.assign(c, _modulationStage1(c));
-  Object.assign(c, _modulationStage2(c));
+  Object.assign(c, _modulationMove(c));
+  Object.assign(c, _modulationKeyLine(c));
   const { _ma, jobLabel, keyLine } = c;
   return `\n\n🎚️ MODULATION OPPORTUNITY — "${_ma.name}" (${jobLabel}) [${GENRE_LABELS[genre] || genre}]:
 ${_ma.move}.

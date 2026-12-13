@@ -6,7 +6,7 @@ const { GENRE_RHYME_PREF, RHYME_SCHEMES } = require('./_brain-archetypes-hooks')
 const { _emotionalArcNote, _eraNotes, _invertCounterNote, _seedLineNote, _syllableCapNote } = require('./_brain-song-helpers');
 const { GENRE_BIBLE } = require('./_brain-genre-bible');
 const { GENRE_LABELS } = require('./_brain-fusion-labels');
-const { MUSIC_THEORY_BIBLE } = require('./_brain-vocables-theory');
+const { MUSIC_THEORY_BIBLE } = require('./_brain-music-theory');
 const { buildModulationNote } = require('./_brain-archetypes-sections');
 const { sanitizeInput } = require('./_brain-brackets-utils');
 const { GENRE_SYLLABLE_BUDGETS, MELODIC_UNITY_GENRES } = require('./_brain-genre-gates');
@@ -16,7 +16,7 @@ const { buildProductionNote } = require('./_brain-production-kb');
 const { buildAntiDropNote, buildChorusIntroNote, buildIntervalMapNote, buildOneNoteMelodyNote } = require('./_brain-melody-moves');
 const { buildMelodicBassNote } = require('./_brain-groove-moves');
 
-function _songStage10(c) {
+function _songIntroAndChorusNotes(c) {
   const { genreLabel, _pca, _poa, _ia } = c;
 
   const preChorusNote = `\n\nPRE-CHORUS ARCHITECTURE — "${_pca.name}" [${genreLabel}]:
@@ -45,7 +45,7 @@ This sets the song's first 7 seconds — the make-or-break TikTok / Spotify / ra
   return { preChorusNote, postChorusNote, introNote, _staging, openingImageNote };
 }
 
-function _songStage11(c) {
+function _songSettingAndCraft(c) {
   const { _staging, params, genre, blend, _intla, _hookStructNote } = c;
   // Wave 4r — staging dial. Fixes hour/place/season for the whole song so the
   // model cannot fall back to small-hours default staging on heavy topics.
@@ -75,7 +75,7 @@ The interlude RESETS attention before the final chorus delivery. If unnatural fo
   return { settingNote, continuityNote, craftBlock, interludeNote, hookStructNote };
 }
 
-function _songStage12(c) {
+function _songRhymeAndEraNotes(c) {
   const { genre, era, eraUndertone, breakRule, genreLabel, genreOutliers } = c;
 
   // ── Rhyme scheme injection ──────────────────────────────────────────────
@@ -97,7 +97,7 @@ function _songStage12(c) {
   return { rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote };
 }
 
-function _songStage13(c) {
+function _songGraftAndKey(c) {
   const { genre, graftGenre, graftSection, genreLabel, invertCounter } = c;
 
   // ── CROSS-GENRE SECTION GRAFT — lift DNA + counter-melody from a
@@ -128,7 +128,7 @@ The rest of the song stays in ${genreLabel}. The graft is structural — the lis
   return { graftNote, invertCounterNote, _keyPsych, _chosenKey };
 }
 
-function _songStage14(c) {
+function _songKeyArcAndSyllables(c) {
   const { _keyPsych, _chosenKey, params, genre, hookStyle, freestyleMode, mood, structStr, emotionalArc, seedLine, syllableCap } = c;
   const _kp = _keyPsych[_chosenKey];
   const keyPsychNote = `\n\nSUGGESTED KEY PSYCHOLOGY: ${_chosenKey} — ${_kp.feel} Tension: ${_kp.tension}, Brightness: ${_kp.bright}/10. Use this key's emotional character to shape the production brief.`;
@@ -154,7 +154,7 @@ function _songStage14(c) {
   return { keyPsychNote, modulationNote, emotionalArcNote, _cleanSeed, seedLineNote, _sylBudget, syllableNote };
 }
 
-function _songStage15(c) {
+function _songPrinceAndCliche(c) {
   const { params, genre, structure, freestyleMode, melodicUnity, mood, _noBridgeTier, structStr, resolvedHookStyle, _sylBudget } = c;
 
   // ── Prince Method (melodic unity) ───────────────────────────────────────
@@ -178,7 +178,7 @@ function _songStage15(c) {
   return { princeMethodNote, melodicClicheNote };
 }
 
-function _songStage16(c) {
+function _songProductionAndBass(c) {
   const { params, genre, substyle, tresillo, aggression, mood, freestyleMode, antiDrop, structStr, resolvedHookStyle, structure, _sylBudget } = c;
 
   // ── Production DNA — genre FX + mood overlay + aggression overlay + tier overlay ─
@@ -207,7 +207,7 @@ function _songStage16(c) {
   return { productionNote, antiDropNote, melodicBassNote };
 }
 
-function _songStage17(c) {
+function _songChorusIntro(c) {
   const { _ia, princeMethodNote, antiDropNote, melodicBassNote, melodicClicheNote, params, genre, substyle, freestyleMode, chorusIntro, structStr } = c;
 
   // ── Wave 5r gate-result signals (derived from the notes computed above, since
@@ -232,7 +232,7 @@ function _songStage17(c) {
   return { _princeActive, _antiDropActive, _melodicBassActive, _clicheActive, chorusIntroNote };
 }
 
-function _songStage18(c) {
+function _songMelodyShapeNotes(c) {
   const { params, genre, substyle, freestyleMode, oneNoteMelody, structStr, resolvedHookStyle, _princeActive, structure, emotionalArc, intervalMap, mood } = c;
 
   // ── One-Note Melody (Wave 5r) — static-pitch verse/pre-hook topline. LYRIC/
@@ -255,4 +255,4 @@ function _songStage18(c) {
   return { oneNoteMelodyNote, intervalMapNote };
 }
 
-module.exports = { _songStage10, _songStage11, _songStage12, _songStage13, _songStage14, _songStage15, _songStage16, _songStage17, _songStage18 };
+module.exports = { _songIntroAndChorusNotes, _songSettingAndCraft, _songRhymeAndEraNotes, _songGraftAndKey, _songKeyArcAndSyllables, _songPrinceAndCliche, _songProductionAndBass, _songChorusIntro, _songMelodyShapeNotes };

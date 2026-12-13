@@ -213,9 +213,8 @@ function _composeMoodOverlay(buckets) {
   };
 }
 
-function _adlibStage1(c) {
-  const { a, substyle, mood } = c;
-
+// Ad-lib pool = genre base sounds + substyle-specific ad-libs.
+function _adlibBasePool(a, substyle) {
   // Pool = genre base sounds + (optional) substyle-specific ad-libs from
   // RAP_STYLE_ADLIBS. The substyle bank covers Trap (skrrt etc.), Drill,
   // Boom Bap, UK Drill, Hyphy, Bay Area, Down South, Phonk, Memphis, etc.
@@ -231,8 +230,11 @@ function _adlibStage1(c) {
       if (!pool.some(p => p.toLowerCase() === String(s).toLowerCase())) pool.push(s);
     }
   }
+  return pool;
+}
 
-  // Mood gate — universal across every genre.
+// Mood gate — universal across every genre: drop banned sounds, prepend mood adds.
+function _adlibMoodGate(pool, mood) {
   const buckets = _classifyMoodBuckets(mood);
   const overlay = _composeMoodOverlay(buckets);
   let banned = [];
@@ -255,7 +257,13 @@ function _adlibStage1(c) {
   return { pool, overlay, banned };
 }
 
-function _adlibStage2(c) {
+function _adlibPoolForMood(c) {
+  const { a, substyle, mood } = c;
+  return _adlibMoodGate(_adlibBasePool(a, substyle), mood);
+}
+
+
+function _adlibDensityAndTone(c) {
   const { a, overlay, pool, banned } = c;
 
   let density     = (overlay && overlay.density)   || a.density;
@@ -285,7 +293,7 @@ function _adlibStage2(c) {
   return { density, placement, sounds, banLine, toneLine };
 }
 
-function _adlibStage3(c) {
+function _adlibMoodBucketLine(c) {
   const { overlay } = c;
   const bucketLine = (overlay && overlay.buckets.length)
     ? `\nResolved mood buckets: ${overlay.buckets.join(', ')}`
@@ -306,9 +314,9 @@ function buildAdlibNote(genre, mood, substyle, opts) {
     return `\n\nAD-LIBS: NONE. This song uses ZERO ad-libs — do not place any (parenthetical) interjections, background shouts, vocables, or crowd chants anywhere. The bare vocal is intentional.`;
   }
   const c = { genre, mood, substyle, opts, a };
-  Object.assign(c, _adlibStage1(c));
-  Object.assign(c, _adlibStage2(c));
-  Object.assign(c, _adlibStage3(c));
+  Object.assign(c, _adlibPoolForMood(c));
+  Object.assign(c, _adlibDensityAndTone(c));
+  Object.assign(c, _adlibMoodBucketLine(c));
   const { density, placement, sounds, banLine, toneLine, bucketLine } = c;
   return `\n\nAD-LIBS (Suno parentheses syntax — use throughout):
 Sounds: ${sounds} — ${placement}

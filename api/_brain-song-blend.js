@@ -132,7 +132,7 @@ const _BLEND_DIMS_INFLUENCE = [
   { key: 'mood',       label: 'EMOTIONAL MECHANISM',   desc: 'the cultural-function trigger — what NEED the song fulfilled and how it activated it' }
 ];
 
-function _blendStage1(c) {
+function _blendInputs(c) {
   const { params } = c;
   const p = params || {};
   const mode = (p.mode === 'influence') ? 'influence' : 'mashup';
@@ -161,7 +161,7 @@ function _blendStage1(c) {
   return { p, mode, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, w, dims, dimLines, twist, targetGenre, targetMood };
 }
 
-function _blendStage2(c) {
+function _blendGenresAndCraft(c) {
   const { w, dims, aGenre, bGenre, targetGenre, p, targetMood, aSubstyle, bSubstyle, twist } = c;
 
   // Resolve effective genre for craft directives. Priority: explicit override
@@ -192,7 +192,7 @@ function _blendStage2(c) {
   return { dominantGenre, _dom, fusionGenre, crossGenre, lyricTier, moodHint, craftNote, speedGearsNote, lyricTierNote, academicNote, velocityNote, edgeNote };
 }
 
-function _blendStage3(c) {
+function _blendSystemAndIntro(c) {
   const { p, _dom, lyricTier, moodHint, mode } = c;
   const regionNote       = buildRegionNote(_dom, p.region);
   const productionNote   = (typeof buildProductionNote === 'function')
@@ -223,7 +223,7 @@ mechanism. The output should pass a plagiarism check against both sources.`
   return { regionNote, productionNote, adlibNote, system, introBlock, dimSectionTitle };
 }
 
-function _blendStage4(c) {
+function _blendGoalAndFormula(c) {
   const { mode, aTitle, bTitle } = c;
 
   const goalBlock = (mode === 'influence')
@@ -242,7 +242,7 @@ Instead — synthesize. Take A's hook architecture and apply it to B's emotional
   return { goalBlock, formulaBlock };
 }
 
-function _blendText5_1({ introBlock, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, formulaBlock, dimSectionTitle, dimLines, crossGenre, mode, twist, targetGenre, dominantGenre, targetMood, goalBlock, craftNote, speedGearsNote, lyricTierNote, velocityNote, academicNote, edgeNote, regionNote, adlibNote, productionNote, _dom, fusionGenre }) {
+function _blendBriefText({ introBlock, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, formulaBlock, dimSectionTitle, dimLines, crossGenre, mode, twist, targetGenre, dominantGenre, targetMood, goalBlock, craftNote, speedGearsNote, lyricTierNote, velocityNote, academicNote, edgeNote, regionNote, adlibNote, productionNote, _dom, fusionGenre }) {
   return `${introBlock}
 
 REFERENCE SONG A:
@@ -280,7 +280,7 @@ ${mode === 'influence' ? 'INFLUENCE NOTES' : 'BLEND NOTES'}:
 `;
 }
 
-function _blendText5_2() {
+function _blendDimensionsText() {
   return `
 HOOK ISOLATION:
 [Copy the chorus lyrics here ONLY — the hook in isolation for quick review]
@@ -318,7 +318,7 @@ STRUCTURE MAP:
 `;
 }
 
-function _blendText5_3() {
+function _blendCloseText() {
   return `DOPAMINE MAP:
 [Where the listener's attention gets rewarded — the drop, the surprise key change, the lyric reveal, etc. Name 3 specific moments and the trigger.]
 
@@ -338,20 +338,20 @@ SUNO V6 MASHUP:
 [For writers who have BOTH songs in their own Suno library: one ready-to-paste v6 mashup request that names which elements come from which song and how they fit, e.g. which song's vocal and hook, which song's drums and bass, whose tempo and key win, and where the switch happens. Plain words, 2-4 sentences, no artist names. Note that v6 mashups only work on the writer's own songs.]`;
 }
 
-function _blendStage5(c) {
+function _blendPromptBody(c) {
   const { mode, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, dimLines, twist, targetGenre, targetMood, dominantGenre, _dom, fusionGenre, crossGenre, craftNote, speedGearsNote, lyricTierNote, academicNote, velocityNote, edgeNote, regionNote, productionNote, adlibNote, introBlock, dimSectionTitle, goalBlock, formulaBlock } = c;
 
-  const prompt = (_blendText5_1({ introBlock, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, formulaBlock, dimSectionTitle, dimLines, crossGenre, mode, twist, targetGenre, dominantGenre, targetMood, goalBlock, craftNote, speedGearsNote, lyricTierNote, velocityNote, academicNote, edgeNote, regionNote, adlibNote, productionNote, _dom, fusionGenre }) + _blendText5_2() + _blendText5_3());
+  const prompt = (_blendBriefText({ introBlock, aTitle, aArtist, aYear, aGenre, aSubstyle, aDna, bTitle, bArtist, bYear, bGenre, bSubstyle, bDna, formulaBlock, dimSectionTitle, dimLines, crossGenre, mode, twist, targetGenre, dominantGenre, targetMood, goalBlock, craftNote, speedGearsNote, lyricTierNote, velocityNote, academicNote, edgeNote, regionNote, adlibNote, productionNote, _dom, fusionGenre }) + _blendDimensionsText() + _blendCloseText());
   return { prompt };
 }
 
 function buildSongBlendPrompt(params) {
   const c = { params };
-  Object.assign(c, _blendStage1(c));
-  Object.assign(c, _blendStage2(c));
-  Object.assign(c, _blendStage3(c));
-  Object.assign(c, _blendStage4(c));
-  Object.assign(c, _blendStage5(c));
+  Object.assign(c, _blendInputs(c));
+  Object.assign(c, _blendGenresAndCraft(c));
+  Object.assign(c, _blendSystemAndIntro(c));
+  Object.assign(c, _blendGoalAndFormula(c));
+  Object.assign(c, _blendPromptBody(c));
   const { p, aGenre, bGenre, system, prompt } = c;
   return { system: system + buildCraftNotes([aGenre, bGenre], p.platinum === true), prompt };
 }

@@ -188,7 +188,7 @@ function _continuityBody(lyrics) {
   return String(lyrics || '').replace(/\[[^\]]*\]/g, ' ');
 }
 
-function _continuityStage1(c) {
+function _continuityByUnit(c) {
   const { body, findings } = c;
 
   for (const pat of CONTINUITY_PATTERNS) {
@@ -212,7 +212,7 @@ function _continuityStage1(c) {
   return { byUnit };
 }
 
-function _continuityStage2(c) {
+function _continuityLines(c) {
   const { body, byUnit, findings } = c;
   let m;
   _DURATION_RE.lastIndex = 0;
@@ -241,8 +241,8 @@ function checkContinuity(lyrics) {
   const findings = [];
   if (!body.trim()) return { ok: true, findings: [], checked: false };
   const c = { lyrics, body, findings };
-  Object.assign(c, _continuityStage1(c));
-  _continuityStage2(c);
+  Object.assign(c, _continuityByUnit(c));
+  _continuityLines(c);
   return { ok: findings.length === 0, findings: findings, checked: true };
 }
 

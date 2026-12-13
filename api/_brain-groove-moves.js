@@ -13,7 +13,7 @@ const { GENRE_BASS_PROFILES, MELODIC_BASS_BALLAD_RE, MELODIC_BASS_GENRES, MELODI
 // no-[Chorus] and when the post-chorus archetype is already 'Hook Echo'. Its
 // riff may reference the MELODIC_CLICHES bank and defers contour to Prince.
 // ════════════════════════════════════════════════════════════════════════════
-function _popDropStage1(c) {
+function _popDropClauses(c) {
   const { genre, sub, princeActive, clicheActive, melodicBassActive, antiDropActive } = c;
   // mode === 'on' forces past the genre check (still respects hard gates + Hook Echo).
 
@@ -60,7 +60,7 @@ function buildPopDropNote({ genre, structStr, hookStyle, substyle, postChorusNam
     if (genre === 'hiphop' && !/Smooth Sung|Half-Sung|Melodic Auto-Tune/i.test(String(hookStyle || ''))) return ''; // rapped hook → off
   }
   const c = { genre, structStr, hookStyle, substyle, postChorusName, freestyleMode, princeActive, melodicBassActive, clicheActive, antiDropActive, mode, sub };
-  Object.assign(c, _popDropStage1(c));
+  Object.assign(c, _popDropClauses(c));
   const { leadInstr, sunoTags, princeClause, clicheClause, melodicBassClause, antiDropClause } = c;
   return `\n\n🎹 POP DROP — INSTRUMENTAL LEAD-MELODY POST-CHORUS (${mode}):
 After the chorus, insert a SHORT instrumental post-chorus (2–4 bars) where a single MEMORABLE LEAD MELODIC RIFF — ${leadInstr} — carries the section in place of the lead vocal. This is the ear's rest and the song's contrast hook: the listener has just heard words, now they hear the song's most quotable INSTRUMENTAL phrase.
@@ -77,7 +77,7 @@ THE TEST: if you muted everything but this riff, a listener should still recogni
 // hiphop substyle — gated via substyle when genre==='hiphop'. TRESILLO_POP_GENRES
 // fire on auto only with tropicalPop / tropical-dancehall substyle.
 // ════════════════════════════════════════════════════════════════════════════
-function buildTresilloNote({ genre, mood, substyle, bpm, tropicalPop, mode = 'auto', vocalRide = 'auto' } = {}) {
+function buildTresilloNote({ genre, substyle, bpm, tropicalPop, mode = 'auto', vocalRide = 'auto' } = {}) {
   if (mode === 'off') return '';
 
   const sub = String(substyle || '');
@@ -120,8 +120,7 @@ Reference this 3-3-2 placement in the SONG PROMPT 'Texture' line and in the PROD
 // FULL variant for groove genres; RELAXED variant for riddim genres. '' when
 // hard-gated (off / ballad-slow-intimate / non-set on auto).
 // ════════════════════════════════════════════════════════════════════════════
-function buildMelodicBassNote({ genre, mood, structure, structStr, sylBudget,
-  hookStyle, bassOstinato = 'auto' } = {}) {
+function buildMelodicBassNote({ genre, mood, structure, bassOstinato = 'auto' } = {}) {
   if (bassOstinato === 'off') return '';
 
   // Ballad / vocal-led hard gate — bass must stay out of the way.

@@ -17,7 +17,7 @@ const NUMB_RAGE_GENRES     = new Set(['metal','rock','altrock','punk','pop']);
 const RAGE_SCAT_GENRES     = new Set(['metal','rock','altrock','punk']);
 const MOSH_CALL_GENRES     = new Set(['metal','rock','punk','altrock','hiphop']);
 
-function _retroCraftStage1(c) {
+function _retroCraftBase(c) {
   const { genreKey } = c;
   const g = String(genreKey || '').toLowerCase();
   const out = [];
@@ -46,7 +46,7 @@ function _retroCraftStage1(c) {
   return { g, out };
 }
 
-function _retroCraftStage2(c) {
+function _retroCraftExtras(c) {
   const { g, out } = c;
   if (NEOSOUL_GROOVE_GENRES.has(g) && Math.random() < 0.22) {
     out.push({ id: 'retro-neosoul-groove', priority: 80, group: 'pocket', spine: 'acoustic-organic',
@@ -70,8 +70,8 @@ function _retroCraftStage2(c) {
 
 function buildRetroCraftNotes(genreKey) {
   const c = { genreKey };
-  Object.assign(c, _retroCraftStage1(c));
-  _retroCraftStage2(c);
+  Object.assign(c, _retroCraftBase(c));
+  _retroCraftExtras(c);
   const { out } = c;
   return out;
 }
@@ -193,42 +193,58 @@ function buildTransplantForPair(primary, secondary) {
 // (3) MUTEX groups (one member per group: pocket / register / persona),
 // (4) budget cap by priority. Returns the concatenated .text string.
 // ═══════════════════════════════════════════════════════════════════════════
-function assembleCraft(arrays, opts) {
-  const budget = (opts && typeof opts.budget === 'number') ? opts.budget : 4;
-  // 0. flatten (accept array-of-arrays; tolerate stray falsy / non-array entries)
+const _prio = d => d.priority || 0;
+
+// 0. flatten (accept array-of-arrays; tolerate stray falsy / non-array entries)
+function _flattenCraft(arrays) {
   const flat = [];
   for (const arr of (arrays || [])) {
     if (!Array.isArray(arr)) continue;
     for (const d of arr) { if (d && typeof d.text === 'string' && d.text) flat.push(d); }
   }
-  // 1. dedupe by id — keep the highest-priority instance (first-seen wins on ties)
+  return flat;
+}
+
+// 1. dedupe by id — keep the highest-priority instance (first-seen wins on ties)
+function _dedupeCraftById(flat) {
   const byId = new Map();
   for (const d of flat) {
     const ex = byId.get(d.id);
-    if (!ex || (d.priority || 0) > (ex.priority || 0)) byId.set(d.id, d);
+    if (!ex || _prio(d) > _prio(ex)) byId.set(d.id, d);
   }
-  let items = Array.from(byId.values());
-  // 2. spine owner — the highest-priority spine-asserting device claims the spine;
-  //    every OTHER device with a non-null, different spine is dropped.
+  return Array.from(byId.values());
+}
+
+// 2. spine owner — the highest-priority spine-asserting device claims the spine;
+//    every OTHER device with a non-null, different spine is dropped.
+function _keepSpineOwner(items) {
   const spineItems = items.filter(d => d.spine);
-  if (spineItems.length) {
-    let owner = spineItems[0];
-    for (const d of spineItems) if ((d.priority || 0) > (owner.priority || 0)) owner = d;
-    const claimed = owner.spine;
-    items = items.filter(d => !d.spine || d.spine === claimed);
-  }
-  // 3. mutex groups — for each non-null group, keep only the highest-priority member
+  if (!spineItems.length) return items;
+  let owner = spineItems[0];
+  for (const d of spineItems) if (_prio(d) > _prio(owner)) owner = d;
+  const claimed = owner.spine;
+  return items.filter(d => !d.spine || d.spine === claimed);
+}
+
+// 3. mutex groups — for each non-null group, keep only the highest-priority member
+function _keepGroupWinners(items) {
   const groupWinner = new Map();
   for (const d of items) {
     if (!d.group) continue;
     const ex = groupWinner.get(d.group);
-    if (!ex || (d.priority || 0) > (ex.priority || 0)) groupWinner.set(d.group, d);
+    if (!ex || _prio(d) > _prio(ex)) groupWinner.set(d.group, d);
   }
-  items = items.filter(d => !d.group || groupWinner.get(d.group) === d);
+  return items.filter(d => !d.group || groupWinner.get(d.group) === d);
+}
+
+function assembleCraft(arrays, opts) {
+  const budget = (opts && typeof opts.budget === 'number') ? opts.budget : 4;
+  let items = _keepGroupWinners(_keepSpineOwner(_dedupeCraftById(_flattenCraft(arrays))));
   // 4. sort by priority desc (stable), then cap to budget
-  items.sort((a, b) => (b.priority || 0) - (a.priority || 0));
+  items.sort((a, b) => _prio(b) - _prio(a));
   items = items.slice(0, budget);
   return items.map(d => d.text).join('');
 }
+
 
 module.exports = { buildRetroCraftNotes, buildTransplantForPair, assembleCraft };

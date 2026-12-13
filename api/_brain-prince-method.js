@@ -15,7 +15,7 @@ const { MELODIC_UNITY_GENRES } = require('./_brain-genre-gates');
 // ════════════════════════════════════════════════════════════════════════════
 
 
-function _metaBalanceText1() {
+function _metaBalanceIntroText() {
   return `
 
 🎯 METAPHOR BALANCE — ABSOLUTE RULE (ENFORCE PER VERSE):
@@ -53,7 +53,7 @@ RIGHT (touchpoint + sentiment expansion):
 `;
 }
 
-function _metaBalanceText2() {
+function _metaBalanceRulesText() {
   return `   Live loud enough that they feel it from blocks away
    Leave a mark on the night they gon' play it back"
 
@@ -68,7 +68,7 @@ A single callback to the original metaphor in a later chorus or bridge is fine �
 }
 
 function buildMetaphorBalanceNote() {
-  return (_metaBalanceText1() + _metaBalanceText2());
+  return (_metaBalanceIntroText() + _metaBalanceRulesText());
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -100,7 +100,7 @@ function _princeParseRange(str) {
   return null;
 }
 
-function _princeStage1(c) {
+function _princeClauses(c) {
   const { octaveOrKeyMove, hasPreChorus, hasBridge } = c;
 
   // ── LITERAL / TRANSPOSED directive (chorus-driven genres) ────────────────
@@ -119,7 +119,7 @@ function _princeStage1(c) {
   return { octaveCarveout, departureClause };
 }
 
-function _princeStageResult(c) {
+function _princeNoteText(c) {
   const { target, noOverlapNote, octaveCarveout, departureClause } = c;
   return `\n\n🎼 PRINCE METHOD — MELODIC UNITY (earworm lock):
 The VERSE melody and the CHORUS melody must be ALMOST THE SAME TUNE. This is the
@@ -146,13 +146,14 @@ SAME melody at two energy levels. If you must change the tune for the chorus to 
 hook isn't strong enough — rewrite the hook, don't re-melody it.`;
 }
 
-function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
-  hookStyle, freestyleMode, noBridgeTier, mode = 'auto' } = {}) {
+// Prince Method eligibility: null when it must not fire (mode off, freestyle,
+// no chorus, or the genre is not eligible on auto), else the flags it needs.
+function _princeEligibility({ genre, structStr, hookStyle, freestyleMode, mode }) {
   // ── Hard gates → no-op ───────────────────────────────────────────────────
-  if (mode === 'off') return '';
-  if (freestyleMode) return '';
+  if (mode === 'off') return null;
+  if (freestyleMode) return null;
   const sStr = String(structStr || '');
-  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';
+  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return null;
 
   // ── Genre eligibility (auto) ─────────────────────────────────────────────
   const isRiff  = PRINCE_RIFF_GENRES.has(genre);
@@ -166,13 +167,17 @@ function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
   if (mode === 'auto') {
     // On auto, fire when: a LITERAL/TRANSPOSED genre, OR hiphop with a sung hook,
     // OR a relaxed-variant genre (so they get the correct non-pitch rule).
-    if (!inUnitySet && !hiphopSungHook && !isRelaxed) return '';
+    if (!inUnitySet && !hiphopSungHook && !isRelaxed) return null;
     // hiphop on auto only earns even the CADENCE note when the hook is sung.
-    if (genre === 'hiphop' && !hiphopSungHook) return '';
+    if (genre === 'hiphop' && !hiphopSungHook) return null;
   }
   // mode === 'on' forces emission past the genre check.
 
-  // ── Compute the syllable target = verse ∩ chorus overlap ─────────────────
+  return { sStr, isRiff, isRelaxed, hs };
+}
+
+// The syllable target = the verse ∩ chorus overlap (or the chorus window).
+function _princeSyllableTarget(sylBudget) {
   const sb = sylBudget || {};
   const vRange = _princeParseRange(sb.verse);
   const cRange = _princeParseRange(sb.chorus);
@@ -194,28 +199,48 @@ function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
     target = '6–10';
   }
 
-  // ── Structure detection ──────────────────────────────────────────────────
+  return { target, noOverlapNote };
+}
+
+// RELAXED variant (CADENCE / RIFF-TOPLINE / MOTIF) text.
+function _princeRelaxedNote(genre, isRiff, target, noOverlapNote) {
+  let relaxedRule;
+  if (genre === 'hiphop') {
+    relaxedRule = `CADENCE UNITY (flow/rhythmic-motif, not pitch): parity is HOOK↔HOOK — every return of the hook keeps the SAME melody and the SAME syllable target (${target}${noOverlapNote}), so the hook is the earworm anchor. The rapped verse is the SANCTIONED contrast: let it run its own cadence and density. Do NOT force verse pitch parity onto the rap.`;
+  } else if (isRiff) {
+    relaxedRule = `RIFF / TOPLINE UNITY (instrumental hook is the constant): the [Build]→[Drop], log-drum, or riddim figure is the recurring melodic anchor — it returns unchanged every section. Keep the sung topline hook on the SAME syllable target (${target}${noOverlapNote}) each time it lands. Verses ride the groove with their own phrasing; do NOT force verse=chorus pitch parity onto a beat-driven idiom.`;
+  } else {
+    relaxedRule = `MOTIF UNITY (state-then-vary, relaxed): unify ONLY the head / chorus-slogan — state the central melodic motif clearly, then let the body vary it idiomatically. Keep the chorus-slogan on a steady syllable target (${target}${noOverlapNote}); strict verse=chorus parity would HURT this idiom, so do NOT impose it on the verses.`;
+  }
+  return `\n\n🎼 PRINCE METHOD — MELODIC UNITY (relaxed for this genre):
+Anchor the recurring hook so it lodges as the earworm, but Do NOT force verse=chorus pitch parity — see the per-genre rule below.
+${relaxedRule}`;
+}
+
+function _princeGate({ genre, structStr, sylBudget, hookStyle, freestyleMode, noBridgeTier, mode }) {
+  const el = _princeEligibility({ genre, structStr, hookStyle, freestyleMode, mode });
+  if (!el) return { done: true, value: ('') };
+  const { sStr, isRiff, isRelaxed, hs } = el;
+  const { target, noOverlapNote } = _princeSyllableTarget(sylBudget);
+
+  // ── Structure detection ────────────────────────────────────
   const hasPreChorus   = /\[Pre.?Chorus\]/i.test(sStr);
   const hasBridge      = /\[Bridge/i.test(sStr) && !noBridgeTier;
   const octaveOrKeyMove = /Octave Jump|Final-Chorus Key Change/i.test(hs);
 
-  // ── RELAXED variant (CADENCE / RIFF-TOPLINE / MOTIF) ─────────────────────
-  if (isRelaxed) {
-    let relaxedRule;
-    if (genre === 'hiphop') {
-      relaxedRule = `CADENCE UNITY (flow/rhythmic-motif, not pitch): parity is HOOK↔HOOK — every return of the hook keeps the SAME melody and the SAME syllable target (${target}${noOverlapNote}), so the hook is the earworm anchor. The rapped verse is the SANCTIONED contrast: let it run its own cadence and density. Do NOT force verse pitch parity onto the rap.`;
-    } else if (isRiff) {
-      relaxedRule = `RIFF / TOPLINE UNITY (instrumental hook is the constant): the [Build]→[Drop], log-drum, or riddim figure is the recurring melodic anchor — it returns unchanged every section. Keep the sung topline hook on the SAME syllable target (${target}${noOverlapNote}) each time it lands. Verses ride the groove with their own phrasing; do NOT force verse=chorus pitch parity onto a beat-driven idiom.`;
-    } else {
-      relaxedRule = `MOTIF UNITY (state-then-vary, relaxed): unify ONLY the head / chorus-slogan — state the central melodic motif clearly, then let the body vary it idiomatically. Keep the chorus-slogan on a steady syllable target (${target}${noOverlapNote}); strict verse=chorus parity would HURT this idiom, so do NOT impose it on the verses.`;
-    }
-    return `\n\n🎼 PRINCE METHOD — MELODIC UNITY (relaxed for this genre):
-Anchor the recurring hook so it lodges as the earworm, but Do NOT force verse=chorus pitch parity — see the per-genre rule below.
-${relaxedRule}`;
-  }
+  if (isRelaxed) return { done: true, value: _princeRelaxedNote(genre, isRiff, target, noOverlapNote) };
+  return { done: false, target, noOverlapNote, hasPreChorus, hasBridge, octaveOrKeyMove };
+}
+
+
+function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
+  hookStyle, freestyleMode, noBridgeTier, mode = 'auto' } = {}) {
+  const _gate = _princeGate({ genre, mood, structure, structStr, sylBudget, hookStyle, freestyleMode, noBridgeTier, mode });
+  if (_gate.done) return _gate.value;
+  const { target, noOverlapNote, hasPreChorus, hasBridge, octaveOrKeyMove } = _gate;
   const c = { genre, mood, structure, structStr, sylBudget, hookStyle, freestyleMode, noBridgeTier, mode, target, noOverlapNote, hasPreChorus, hasBridge, octaveOrKeyMove };
-  Object.assign(c, _princeStage1(c));
-  return _princeStageResult(c);
+  Object.assign(c, _princeClauses(c));
+  return _princeNoteText(c);
 }
 
 module.exports = { buildMetaphorBalanceNote, PRINCE_MOTIF_GENRES, buildPrinceMethodNote };

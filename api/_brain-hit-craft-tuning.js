@@ -239,7 +239,10 @@ function buildHitCraftLensNote(genre, substyle, crossGenre) {
 // Deterministic, advisory check of the text-visible Hit Craft techniques
 // (density contrast, micro-repetition, repetition types, scene sequencing).
 // Free — no model call. Same advisory shape as checkContinuity.
-function checkHitCraft(text) {
+// Splits a finished lyric into its sections ({ name, lines }), reading through
+// bolded tags; production tags stay inside the current section, an ALL-CAPS
+// analysis header ends the lyric, and ad-lib-only lines are dropped.
+function _hcSections(text) {
   const lines = String(text || '').split(/\r?\n/);
   const sections = [];
   let cur = null;
@@ -263,6 +266,12 @@ function checkHitCraft(text) {
     const lyric = l.replace(/\([^)]*\)/g, '').trim();
     if (lyric) cur.lines.push(lyric);
   }
+  return sections;
+}
+
+function _hcSyllableAndEchoes(ctx) {
+  const { text } = ctx;
+  const sections = _hcSections(text);
   // Rough syllable estimate: vowel groups per word, minus a silent final 'e'.
   const syl = (s) => (s.toLowerCase().replace(/[^a-z\s']/g, ' ').split(/\s+/).filter(Boolean)
     .reduce((n, w) => { let k = (w.match(/[aeiouy]+/g) || []).length; if (k > 1 && /[^aeiouyl]e$/.test(w)) k--; return n + Math.max(1, k); }, 0));
@@ -278,7 +287,8 @@ function checkHitCraft(text) {
 
   const norm = (l) => l.toLowerCase().replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
   const all = lyricSections.flatMap(s => s.lines.map(norm)).filter(Boolean);
-  const counts = {}; all.forEach(l => { counts[l] = (counts[l] || 0) + 1; });
+  const counts = {};
+ all.forEach(l => { counts[l] = (counts[l] || 0) + 1; });
   const types = [];
   if (Object.values(counts).some(n => n >= 2)) types.push('exact');
   const uniq = Object.keys(counts);
@@ -288,6 +298,11 @@ function checkHitCraft(text) {
   const head3 = (l) => l.split(' ').slice(0, 3).join(' ');
   const echoes = (a, b) => a !== b && a.split(' ').length >= 4 && b.split(' ').length >= 4 && head3(a) === head3(b);
   if (uniq.some((a, i) => uniq.slice(i + 1).some(b => echoes(a, b)))) types.push('incremental');
+  return { syl, v, c, densityRatio, lyricSections, microSections, norm, all, types, echoes };
+}
+
+function _hcScenesAndTitle(ctx) {
+  const { all, types, echoes, lyricSections, norm, text, syl } = ctx;
   if (all.length > 4 && all[0] && (all[0] === all[all.length - 1] || echoes(all[0], all[all.length - 1]))) types.push('bookend');
   const verses = lyricSections.filter(s => /verse/.test(s.name));
   const tails = verses.map(s => norm(s.lines[s.lines.length - 1] || ''));
@@ -314,6 +329,11 @@ function checkHitCraft(text) {
     const hasTitle = (l) => { const n = norm(l); return tw.length ? tw.filter(w => n.includes(w)).length / tw.length >= 0.6 : false; };
     titlePlaced = choruses.some(ch => ch.lines.length && (hasTitle(ch.lines[0]) || hasTitle(ch.lines[ch.lines.length - 1])));
   }
+  return { verses, words, sceneOverlap, sylOf, choruses, titlePlaced };
+}
+
+function _hcRhymeAndIssues(ctx) {
+  const { norm, verses, choruses, lyricSections, sylOf, words, titlePlaced, v, c, densityRatio, microSections, types, sceneOverlap } = ctx;
   const rime = (l) => { const w = (norm(l).split(' ').pop() || ''); const m = w.match(/[aeiouy]+[^aeiouy]*$/); return m ? m[0] : w.slice(-2); };
   const scheme = (sec) => { const map = {}; let n = 0; return sec.lines.slice(0, 4).map(l => { const r = rime(l); if (!(r in map)) map[r] = String.fromCharCode(65 + n++); return map[r]; }).join(''); };
   const verseScheme = verses[0] && verses[0].lines.length >= 4 ? scheme(verses[0]) : null;
@@ -337,6 +357,15 @@ function checkHitCraft(text) {
   if (lyricSections.length && microSections === 0) issues.push('no micro-repetition found');
   if (types.length < 3) issues.push(`only ${types.length} repetition type(s): ${types.join(', ') || 'none'}`);
   if (sceneOverlap !== null && sceneOverlap > 0.4) issues.push('verse 2 re-uses verse 1\'s scene vocabulary');
+  return { verseScheme, chorusScheme, asymSections, asymBase, callback, issues };
+}
+
+function checkHitCraft(text) {
+  const ctx = { text };
+  Object.assign(ctx, _hcSyllableAndEchoes(ctx));
+  Object.assign(ctx, _hcScenesAndTitle(ctx));
+  Object.assign(ctx, _hcRhymeAndIssues(ctx));
+  const { densityRatio, microSections, types, sceneOverlap, titlePlaced, verseScheme, chorusScheme, asymSections, asymBase, callback, issues } = ctx;
   return { ok: issues.length === 0, densityRatio, microSections, repetitionTypes: types, sceneOverlap, titlePlaced, verseScheme, chorusScheme, asymmetry: asymBase ? `${asymSections}/${asymBase}` : null, callback, issues };
 }
 

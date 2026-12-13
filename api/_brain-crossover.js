@@ -216,7 +216,7 @@ const CROSSOVER_TAXONOMY = {
 // between two genres in the form of shared brackets, rhyme schemes, and
 // fusion-DNA architectures. Returns '' if no cross-pollination is found
 // (e.g. very thin genre coverage). Used in buildLuckyPrompt.
-function _crossoverStage1(c) {
+function _crossoverLines(c) {
   const { k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA } = c;
 
   const lines = [`\n\n🧬 FUSION CROSSOVER — where ${k1} and ${k2} MESH naturally:`];
@@ -233,11 +233,11 @@ function _crossoverStage1(c) {
   return { lines };
 }
 
-function buildCrossoverNote(g1, g2) {
-  if (!g1 || !g2) return '';
+function _crossoverGate({ g1, g2 }) {
+  if (!g1 || !g2) return { done: true, value: ('') };
   const k1 = String(_normalizeGenreKey(g1)).toLowerCase();
   const k2 = String(_normalizeGenreKey(g2)).toLowerCase();
-  if (k1 === k2) return ''; // Same genre — no cross-pollination to surface
+  if (k1 === k2) return { done: true, value: ('') }; // Same genre — no cross-pollination to surface
 
   // Match helper — case-insensitive, accepts exact-match OR g.startsWith(k+'-')
   // OR g.startsWith(k) for prefix-style sub-genre tags (e.g. metal-numetal,
@@ -270,9 +270,16 @@ function buildCrossoverNote(g1, g2) {
     if (inG1 && inG2) sharedFusionDNA.push(arch);
   }
 
-  if (!sharedBrackets.length && !sharedRhymes.length && !sharedFusionDNA.length) return '';
+  if (!sharedBrackets.length && !sharedRhymes.length && !sharedFusionDNA.length) return { done: true, value: ('') };
+  return { done: false, k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA };
+}
+
+function buildCrossoverNote(g1, g2) {
+  const _gate = _crossoverGate({ g1, g2 });
+  if (_gate.done) return _gate.value;
+  const { k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA } = _gate;
   const c = { g1, g2, k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA };
-  Object.assign(c, _crossoverStage1(c));
+  Object.assign(c, _crossoverLines(c));
   const { lines } = c;
   return lines.join('\n');
 }

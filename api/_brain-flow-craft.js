@@ -184,7 +184,7 @@ const HARMONY_WALL_GENRES= new Set(['rnb','gospel','pop','rock']);
 const SPOKEN_INTIMACY_GENRES = new Set(['rnb','pop','hiphop','gospel']);
 const QUIET_STORM_GENRES = new Set(['rnb','jazz']);
 
-function _styleCraftStage1(c) {
+function _styleCraftBase(c) {
   const { genreKey } = c;
   const g = String(genreKey || '').toLowerCase();
   const out = [];
@@ -213,7 +213,7 @@ function _styleCraftStage1(c) {
   return { g, out };
 }
 
-function _styleCraftStage2(c) {
+function _styleCraftExtras(c) {
   const { g, out } = c;
   if (PLAINSPOKEN_GENRES.has(g) && Math.random() < 0.20) {
     out.push({ id: 'style-plainspoken', priority: 50, group: 'register', spine: null,
@@ -241,8 +241,8 @@ function _styleCraftStage2(c) {
 
 function buildStyleCraftNotes(genreKey) {
   const c = { genreKey };
-  Object.assign(c, _styleCraftStage1(c));
-  _styleCraftStage2(c);
+  Object.assign(c, _styleCraftBase(c));
+  _styleCraftExtras(c);
   const { out } = c;
   return out;
 }

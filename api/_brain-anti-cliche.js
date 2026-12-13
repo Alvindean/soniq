@@ -29,12 +29,12 @@ const CLICHE_RHYME_CHAINS = [
   ['world', 'girl', 'curl', 'pearl', 'swirl', 'twirl']
 ];
 
-function _antiClicheStage1() {
+function _antiClicheChains() {
   const chains = CLICHE_RHYME_CHAINS.map(c => c.map(w => `"${w}"`).join('/')).join(' · ');
   return { chains };
 }
 
-function _antiClicheText1({ chains }) {
+function _antiClicheIntroText({ chains }) {
   return `
 
 ⚠️ ANTI-CLICHE SYSTEM (MANDATORY — THIS IS WHAT SEPARATES AMATEUR AI LYRICS FROM REAL SONGWRITING):
@@ -72,7 +72,7 @@ PART B — CLICHE PHRASES: FLIP OR HOMAGE-AND-SUBVERT
 `;
 }
 
-function _antiClicheText2() {
+function _antiClicheChainsText() {
   return `═══════════════════════════════════════════════════
 Beyond rhyme chains, common lyrical cliches include whole phrases and images:
 "heart on my sleeve", "dancing in the rain", "shooting star", "ride or die",
@@ -110,7 +110,7 @@ OPTION 2 — HOMAGE-AND-SUBVERT (call out the cliche, then break it)
 `;
 }
 
-function _antiClicheText3() {
+function _antiClicheRulesText() {
   return `Name the cliche out loud inside the lyric — signal to the listener that YOU
 know it's a cliche — then immediately subvert it. This works because the
 listener feels included in the joke instead of patronized by it.
@@ -139,8 +139,8 @@ THE TEST: After writing a line, ask "could this line appear unchanged in any oth
 }
 
 function buildAntiClicheNote() {
-  const { chains } = _antiClicheStage1();
-  return (_antiClicheText1({ chains }) + _antiClicheText2() + _antiClicheText3());
+  const { chains } = _antiClicheChains();
+  return (_antiClicheIntroText({ chains }) + _antiClicheChainsText() + _antiClicheRulesText());
 }
 
 // ============ CRAFT VOCABULARY FIREWALL ============
@@ -148,7 +148,7 @@ function buildAntiClicheNote() {
 // lyrics. This is a single source of truth wired into all 5 prompt builders
 // (song, lucky, rap lab, variant, edit). Expand the BANNED_WORDS list any
 // time a new dimension or pill is added.
-function _firewallStage1() {
+function _firewallBannedList() {
   const BANNED = [
     // Rhyme architecture
     '"internal"','"multi-syllabic"','"multisyllabic"','"end-only"','"end rhyme"','"chain rhyme"','"mosaic rhyme"','"slant rhyme"','"rhyme scheme"','"rhyme architecture"',
@@ -172,7 +172,7 @@ function _firewallStage1() {
   return { BANNED };
 }
 
-function _firewallText1({ BANNED }) {
+function _firewallIntroText({ BANNED }) {
   return `
 
 🚫 CRAFT VOCABULARY FIREWALL — ABSOLUTE RULE (ENFORCE ON EVERY LINE):
@@ -210,7 +210,7 @@ FORBIDDEN VERBATIM (unless song is explicitly about this artist):
 `;
 }
 
-function _firewallText2() {
+function _firewallRulesText() {
   return `• "we the best" / "another one" — DJ Khaled
 • "young moolah baby" — Lil Wayne / YMCMB
 • "rich gang" — Birdman / Cash Money
@@ -225,8 +225,8 @@ THE TEST: After writing each line, ask "is this phrase associated with one speci
 }
 
 function buildCraftFirewallNote() {
-  const { BANNED } = _firewallStage1();
-  return (_firewallText1({ BANNED }) + _firewallText2());
+  const { BANNED } = _firewallBannedList();
+  return (_firewallIntroText({ BANNED }) + _firewallRulesText());
 }
 
 module.exports = { buildAntiClicheNote, buildCraftFirewallNote };

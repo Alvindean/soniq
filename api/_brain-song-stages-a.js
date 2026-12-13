@@ -4,7 +4,7 @@ const { GENRE_LABELS } = require('./_brain-fusion-labels');
 const { LENGTH_BUDGETS } = require('./_brain-adlib-notes');
 const { STRUCTURES, buildBlendNote } = require('./_brain-blend-structures');
 const { GENRE_BIBLE } = require('./_brain-genre-bible');
-const { MUSIC_THEORY_BIBLE } = require('./_brain-vocables-theory');
+const { MUSIC_THEORY_BIBLE } = require('./_brain-music-theory');
 const { SUBSTYLE_NOTES } = require('./_brain-substyle-notes');
 const { SUBSTYLE_SUNO } = require('./_brain-substyle-suno');
 const { HOOK_STYLE_NOTES, buildGenreAgentSystem } = require('./_brain-agents-lucky');
@@ -13,17 +13,17 @@ const { pickWeightedArchetype } = require('./_brain-song-helpers');
 const { BRIDGE_ARCHETYPES, GENRE_INTRO_INTERLUDE_PREFS, INTERLUDE_ARCHETYPES, INTRO_ARCHETYPES, OUTRO_ARCHETYPES } = require('./_brain-archetypes-sections');
 const { VERSE2_ARCHETYPES } = require('./_brain-staging');
 const { HOOK_STRUCTURE_NOTES, POST_CHORUS_ARCHETYPES, PRE_CHORUS_ARCHETYPES } = require('./_brain-archetypes-hooks');
-const { _songParams1, _songParams2, _songParams3, _songParams4, _songParams5 } = require('./_brain-song-params');
+const { _songCoreParams, _songVoiceParams, _songMelodyParams, _songModeParams, _songCraftParams } = require('./_brain-song-params');
 
-function _songStage1(c) {
+function _songInputs(c) {
   const { params } = c;
-  const { genre, rawTopic, rawMood, rawVocal, structure, era, length, quality, theoryLevel, mode, substyle, hookStyle, voice, albumTrack, blend, bracketMode, ageGroup, emotionalArc, seedLine, syllableCap, platform, avoidPatterns, avoidHookPatterns, avoidPhrases, dualPerspective, platinum, freestyleMode, melodicUnity, breakRule, eraUndertone, antiDrop, tresillo, melodicCliche, bassOstinato, chorusIntro, oneNoteMelody, popDrop, intervalMap, offTheTopMode, producerTemplate, viralMode, sampleHookMode, graftGenre, graftSection, invertCounter, featuredGuest, coachInstruction, originalLyrics, aggression, genreCraft, punchlineCraft, swing, syllableDensity, southpaw, leanBrief } = { ..._songParams1(params), ..._songParams2(params), ..._songParams3(params), ..._songParams4(params), ..._songParams5(params) };
+  const { genre, rawTopic, rawMood, rawVocal, structure, era, length, quality, theoryLevel, mode, substyle, hookStyle, voice, albumTrack, blend, bracketMode, ageGroup, emotionalArc, seedLine, syllableCap, platform, avoidPatterns, avoidHookPatterns, avoidPhrases, dualPerspective, platinum, freestyleMode, melodicUnity, breakRule, eraUndertone, antiDrop, tresillo, chorusIntro, oneNoteMelody, popDrop, intervalMap, offTheTopMode, producerTemplate, viralMode, sampleHookMode, graftGenre, graftSection, invertCounter, featuredGuest, coachInstruction, originalLyrics, aggression, genreCraft, punchlineCraft, swing, syllableDensity, southpaw, leanBrief } = { ..._songCoreParams(params), ..._songVoiceParams(params), ..._songMelodyParams(params), ..._songModeParams(params), ..._songCraftParams(params) };
 
   const topic = sanitizeInput(rawTopic);
   return { genre, rawMood, rawVocal, structure, era, length, quality, theoryLevel, mode, substyle, hookStyle, voice, albumTrack, blend, bracketMode, ageGroup, emotionalArc, seedLine, syllableCap, platform, avoidPatterns, avoidHookPatterns, avoidPhrases, dualPerspective, platinum, freestyleMode, melodicUnity, breakRule, eraUndertone, antiDrop, tresillo, chorusIntro, oneNoteMelody, popDrop, intervalMap, offTheTopMode, producerTemplate, viralMode, sampleHookMode, graftGenre, graftSection, invertCounter, featuredGuest, coachInstruction, originalLyrics, aggression, genreCraft, punchlineCraft, swing, syllableDensity, southpaw, leanBrief, topic };
 }
 
-function _songStage2(c) {
+function _songMoodVocalStructure(c) {
   const { rawMood, rawVocal, genre, length, structure, freestyleMode } = c;
   const mood = sanitizeInput(rawMood);
   const vocal = sanitizeInput(rawVocal);
@@ -48,7 +48,7 @@ function _songStage2(c) {
   return { mood, vocal, genreLabel, _noBridgeTier, structStr };
 }
 
-function _songStage3(c) {
+function _songBibleAndOutliers(c) {
   const { freestyleMode, genre, genreLabel, mode } = c;
   const freestyleSongLock = freestyleMode ? `
 
@@ -79,7 +79,7 @@ function _songStage3(c) {
 }
 
 // Music theory context: scale palette, mode, harmony level and outlier chords.
-function _songStage4(c) {
+function _songTheoryNote(c) {
   const { genre, theoryLevel, genreLabel, modeDef, genreScales } = c;
   const eligibleOutliers = Object.values(MUSIC_THEORY_BIBLE.outlierChords)
     .filter(o => o.genres.includes(genre))
@@ -97,7 +97,7 @@ ${chosenOutliers.length ? `- Include these harmonic outliers:\n${chosenOutliers.
 }
 
 // Substyle writing + Suno production lock, and the artist voice profile.
-function _songStage4b(c) {
+function _songSubstyleAndVoice(c) {
   const { substyle, voice, genre } = c;
   const substyleDetail = substyle && SUBSTYLE_NOTES[substyle] ? `\n${SUBSTYLE_NOTES[substyle]}` : '';
   const substyleNote = substyle ? `\nSub-style: ${substyle} — write flow, density, and aesthetic accordingly.${substyleDetail}` : '';
@@ -111,7 +111,7 @@ function _songStage4b(c) {
   return { substyleNote, substyleSunoLock, voiceNote };
 }
 
-function _songStage5(c) {
+function _songAlbumNote(c) {
   const { albumTrack } = c;
 
   // Album context — carries the per-track spec so each track diverges from
@@ -130,7 +130,7 @@ function _songStage5(c) {
   return { albumNote };
 }
 
-function _songStage6(c) {
+function _songAgeAndGenreNotes(c) {
   const { ageGroup, genre } = c;
 
   // Age group note
@@ -159,7 +159,7 @@ IMPORTANT: Tailor ALL lyrics, vocabulary, themes, and emotional content to be ag
   return { ageNote, genreSpecificNote };
 }
 
-function _songStage7(c) {
+function _songHookAndBlend(c) {
   const { hookStyle, genre, blend, graftGenre, graftSection } = c;
 
   // Hook style
@@ -190,7 +190,7 @@ function _songStage7(c) {
   return { resolvedHookStyle, hookNote, blendNote, eraMap, lengthMap };
 }
 
-function _songStage8(c) {
+function _songSystemAndArchetypes(c) {
   const { genre, params } = c;
 
   const system = buildGenreAgentSystem(genre);
@@ -221,7 +221,7 @@ function _songStage8(c) {
   return { system, _gsd, _ba, _oa, _v2a, _pca, _poa, _ia, _intla };
 }
 
-function _songStage9(c) {
+function _songSectionNotes(c) {
   const { _gsd, genreLabel, _noBridgeTier, _ba, _oa, _v2a } = c;
 
   // Hook structural variation (separate from delivery style — picked randomly)
@@ -248,4 +248,4 @@ ${_v2a.rule}`;
   return { _hookStructNote, bridgeNote, outroNote, verse2Note };
 }
 
-module.exports = { _songStage1, _songStage2, _songStage3, _songStage4, _songStage4b, _songStage5, _songStage6, _songStage7, _songStage8, _songStage9 };
+module.exports = { _songInputs, _songMoodVocalStructure, _songBibleAndOutliers, _songTheoryNote, _songSubstyleAndVoice, _songAlbumNote, _songAgeAndGenreNotes, _songHookAndBlend, _songSystemAndArchetypes, _songSectionNotes };

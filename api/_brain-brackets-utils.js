@@ -158,37 +158,29 @@ const SUBSTYLE_BRACKETS={
 
 function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function bracketInstructionServer(genre, mode, substyle) {
-  mode = mode || 'suno';
-  const sb = SUBSTYLE_BRACKETS[substyle];   // substyle-specific (hiphop substyles, etc.)
-  const gb = GENRE_SUNO_BRACKETS[genre];    // genre-level blueprint
+// SECTION TAGS for mode 'none'.
+function _bracketsNone() {
+  return 'SECTION TAGS: Write the lyrics with absolutely NO section labels, headers, or brackets of any kind. Pure lyric lines only.';
+}
 
-  if (mode === 'none') {
-    return 'SECTION TAGS: Write the lyrics with absolutely NO section labels, headers, or brackets of any kind. Pure lyric lines only.';
-  }
+// SECTION TAGS for mode 'basic': substyle brackets, else genre, else generic.
+function _bracketsBasic(sb, gb) {
+  if (sb) return `SECTION TAGS: Use these brackets for sections. Verse: ${sb.verse}. Hook/Chorus: ${sb.hook}. Include bridge and outro.`;
+  if (gb) return `SECTION TAGS: Use these exact brackets. Verse: ${gb.verse}. Chorus: ${gb.chorus}. Bridge: ${gb.bridge}. Outro: ${gb.outro}. Every section MUST start with its bracket tag on its own line.`;
+  return 'SECTION TAGS: Every section MUST start with its bracket tag on its own line — e.g. [Verse 1] then the lines, [Chorus] then the lines, [Bridge] then the lines.';
+}
 
-  if (mode === 'basic') {
-    if (sb) return `SECTION TAGS: Use these brackets for sections. Verse: ${sb.verse}. Hook/Chorus: ${sb.hook}. Include bridge and outro.`;
-    if (gb) return `SECTION TAGS: Use these exact brackets. Verse: ${gb.verse}. Chorus: ${gb.chorus}. Bridge: ${gb.bridge}. Outro: ${gb.outro}. Every section MUST start with its bracket tag on its own line.`;
-    return 'SECTION TAGS: Every section MUST start with its bracket tag on its own line — e.g. [Verse 1] then the lines, [Chorus] then the lines, [Bridge] then the lines.';
-  }
+// SECTION TAGS for mode 'enhanced' (mood/energy markers).
+function _bracketsEnhanced(sb, gb) {
+  if (sb) return `SECTION TAGS: Enhanced brackets. Verse: ${sb.verse}. Hook: ${sb.hook}. Extra transitions: ${sb.extra ? sb.extra.join(', ') : ''}. Add energy/mood markers to each bracket.`;
+  if (gb) return `SECTION TAGS: Enhanced brackets with mood/energy markers. Verse: ${gb.verse}. Chorus: ${gb.chorus}. Bridge: ${gb.bridge}. Outro: ${gb.outro}. Include these transitions between sections: ${gb.transitions.join(', ')}. Add energy levels to each section bracket.`;
+  return 'SECTION TAGS: Use enhanced brackets with mood/energy markers: [Verse 1 | Intimate], [Pre-Chorus | Building], [Chorus | Explosive], [Bridge | Reflective], [Outro | Resolving].';
+}
 
-  if (mode === 'enhanced') {
-    if (sb) return `SECTION TAGS: Enhanced brackets. Verse: ${sb.verse}. Hook: ${sb.hook}. Extra transitions: ${sb.extra ? sb.extra.join(', ') : ''}. Add energy/mood markers to each bracket.`;
-    if (gb) return `SECTION TAGS: Enhanced brackets with mood/energy markers. Verse: ${gb.verse}. Chorus: ${gb.chorus}. Bridge: ${gb.bridge}. Outro: ${gb.outro}. Include these transitions between sections: ${gb.transitions.join(', ')}. Add energy levels to each section bracket.`;
-    return 'SECTION TAGS: Use enhanced brackets with mood/energy markers: [Verse 1 | Intimate], [Pre-Chorus | Building], [Chorus | Explosive], [Bridge | Reflective], [Outro | Resolving].';
-  }
-
-  if (mode === 'suno') {
-    // The optimal Suno mode — genre blueprints + inline vocal delivery tags + transitions
-    if (sb) {
-      const deliveryAppendix = (gb && gb.delivery)
-        ? `\n\nGENRE VOCAL ARCHITECTURE (apply on top of the substyle brackets above):\n${gb.delivery}`
-        : '';
-      return `SUNO-OPTIMIZED BRACKETS: Use these section brackets. Verse: ${sb.verse}. Hook/Chorus: ${sb.hook}. Include transitions: ${sb.extra ? sb.extra.join(', ') : ''}. INLINE DELIVERY TAGS: Place [Whispered], [Falsetto], [Screamed], [Spoken], [Ad-libs], or [Rap] on their own line immediately before any lyric line that requires that delivery. These tell Suno exactly how to perform that specific line. Every section MUST open with its bracket tag on its own line.${deliveryAppendix}`;
-    }
-    if (gb) {
-      return `SUNO-OPTIMIZED BRACKETS — apply all of these to maximize Suno's output quality:
+// The full Suno bracket blueprint for a genre: section brackets, inline
+// delivery tags, the bridge delivery rule and the energy arc.
+function _sunoGenreBrackets(gb) {
+    return `SUNO-OPTIMIZED BRACKETS — apply all of these to maximize Suno's output quality:
 
 SECTION BRACKETS (every section opens with one of these on its own line):
 • Verse: ${gb.verse}
@@ -216,18 +208,41 @@ Use [Spoken] ONLY when the lyric is literally spoken dialogue — not sung, not 
 ${gb.delivery}
 
 ENERGY ARC: The verse should feel noticeably lower energy than the chorus. The bridge should feel like a completely different world — more vulnerable or more intense. The outro should feel like release after the final chorus peak.`;
-    }
-    return `SUNO-OPTIMIZED BRACKETS: Use section brackets with mood markers on every section: [Verse 1 | Intimate | 4/10], [Pre-Chorus | Building | 6/10], [Chorus | Full Production | 9/10], [Bridge | Stripped | 5/10], [Final Chorus | Maximum | 10/10]. Add inline delivery tags [Whispered], [Falsetto], [Spoken] on their own line before any line requiring special vocal delivery.`;
-  }
-
-  if (mode === 'experimental') {
-    if (sb) return `SECTION TAGS: Full meta-brackets. Verse: ${sb.verse}. Hook: ${sb.hook}. Extra: ${sb.extra ? sb.extra.join(', ') : ''}. Add production, energy, mood meta-tags to every section.`;
-    if (gb) return `META-BRACKETS — full production direction baked into every bracket. Verse: ${gb.verse} | energy 3-4/10. Chorus: ${gb.chorus} | energy 8-10/10. Bridge: ${gb.bridge} | energy 5/10. Outro: ${gb.outro}. Transitions: ${gb.transitions.join(', ')}. Inline tags: ${gb.delivery}. Add BPM feel, instrument cues, and energy level to EVERY bracket.`;
-    return 'SECTION TAGS: Meta-brackets with full production direction: [Verse 1 | Sparse | Intimate | 4/10 energy], [Pre-Chorus | Building | Tension | 6/10], [Chorus | Full Production | Euphoric | 9/10], [Bridge | Stripped | Raw | 5/10], [Final Chorus | Maximum | 10/10].';
-  }
-
-  return 'SECTION TAGS: Every section MUST start with its bracket tag on its own line.';
 }
+
+// The optimal Suno mode — genre blueprints + inline vocal delivery tags + transitions.
+function _bracketsSuno(sb, gb) {
+  // The optimal Suno mode — genre blueprints + inline vocal delivery tags + transitions
+  if (sb) {
+    const deliveryAppendix = (gb && gb.delivery)
+      ? `\n\nGENRE VOCAL ARCHITECTURE (apply on top of the substyle brackets above):\n${gb.delivery}`
+      : '';
+    return `SUNO-OPTIMIZED BRACKETS: Use these section brackets. Verse: ${sb.verse}. Hook/Chorus: ${sb.hook}. Include transitions: ${sb.extra ? sb.extra.join(', ') : ''}. INLINE DELIVERY TAGS: Place [Whispered], [Falsetto], [Screamed], [Spoken], [Ad-libs], or [Rap] on their own line immediately before any lyric line that requires that delivery. These tell Suno exactly how to perform that specific line. Every section MUST open with its bracket tag on its own line.${deliveryAppendix}`;
+  }
+  if (gb) return _sunoGenreBrackets(gb);
+  return `SUNO-OPTIMIZED BRACKETS: Use section brackets with mood markers on every section: [Verse 1 | Intimate | 4/10], [Pre-Chorus | Building | 6/10], [Chorus | Full Production | 9/10], [Bridge | Stripped | 5/10], [Final Chorus | Maximum | 10/10]. Add inline delivery tags [Whispered], [Falsetto], [Spoken] on their own line before any line requiring special vocal delivery.`;
+}
+
+// SECTION TAGS for mode 'experimental' (full meta-brackets).
+function _bracketsExperimental(sb, gb) {
+  if (sb) return `SECTION TAGS: Full meta-brackets. Verse: ${sb.verse}. Hook: ${sb.hook}. Extra: ${sb.extra ? sb.extra.join(', ') : ''}. Add production, energy, mood meta-tags to every section.`;
+  if (gb) return `META-BRACKETS — full production direction baked into every bracket. Verse: ${gb.verse} | energy 3-4/10. Chorus: ${gb.chorus} | energy 8-10/10. Bridge: ${gb.bridge} | energy 5/10. Outro: ${gb.outro}. Transitions: ${gb.transitions.join(', ')}. Inline tags: ${gb.delivery}. Add BPM feel, instrument cues, and energy level to EVERY bracket.`;
+  return 'SECTION TAGS: Meta-brackets with full production direction: [Verse 1 | Sparse | Intimate | 4/10 energy], [Pre-Chorus | Building | Tension | 6/10], [Chorus | Full Production | Euphoric | 9/10], [Bridge | Stripped | Raw | 5/10], [Final Chorus | Maximum | 10/10].';
+}
+
+const BRACKET_MODES = {
+  none: _bracketsNone, basic: _bracketsBasic, enhanced: _bracketsEnhanced,
+  suno: _bracketsSuno, experimental: _bracketsExperimental,
+};
+
+function bracketInstructionServer(genre, mode, substyle) {
+  mode = mode || 'suno';
+  const sb = SUBSTYLE_BRACKETS[substyle];   // substyle-specific (hiphop substyles, etc.)
+  const gb = GENRE_SUNO_BRACKETS[genre];    // genre-level blueprint
+  const forMode = Object.prototype.hasOwnProperty.call(BRACKET_MODES, mode) ? BRACKET_MODES[mode] : null;
+  return forMode ? forMode(sb, gb) : 'SECTION TAGS: Every section MUST start with its bracket tag on its own line.';
+}
+
 
 function sanitizeInput(str, maxLen = 300) {
   if (typeof str !== 'string') return '';

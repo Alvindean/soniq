@@ -1,9 +1,9 @@
-// SONIQ Brain — PRISM phrase dial, extended pools and scoring. (A part of _brain.js, which exports everything.)
-const { LYRIC_CRAFT_UNIVERSAL } = require('./_brain-lyric-craft');
+// SONIQ Brain — PRISM phrase dial, extended pools and the concept builder. (A part of _brain.js, which exports everything.)
 const { GENRE_LABELS } = require('./_brain-fusion-labels');
 const { pickRandom, sanitizeInput } = require('./_brain-brackets-utils');
-const { _normalizeGenreKey } = require('./_brain-adlib-bible');
-const { PHRASE_BANK, SINGLE_GENRE_WEIGHTS, SUBJECT_SEED, rollFlipDial, rollGenreDial, rollMetaphorDial, rollSubjectDial } = require('./_brain-prism-dials');
+const { PHRASE_BANK, SUBJECT_SEED, rollFlipDial, rollGenreDial, rollSubjectDial } = require('./_brain-prism-dials');
+const { rollMetaphorDial } = require('./_brain-prism-metaphor');
+const { _scorePrism } = require('./_brain-prism-score');
 
 // ── Idea Engine: expanded evergreen pools (2026-10-17) ─────────────────────
 // The original SUBJECT_SEED / PHRASE_BANK leaned melancholic and small. These
@@ -173,89 +173,12 @@ function rollPhraseDial(opts) {
     flipDirective: strat.dir(entry.phrase, entry.meaning)
   };
 }
-
-// Deterministic 0..1 jitter from a string. Lets the score reflect the ACTUAL
-// concept (token/family/axis/subject) instead of bunching every same-tier combo
-// on one integer — so the "Coherence NN" badge spreads and means something. FNV-1a.
-function _prismHash01(str) {
-  let h = 2166136261 >>> 0;
-  str = String(str || '');
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  return (h >>> 8) / 16777216;
-}
-
-// Coherence score (§3 rubric) — GRADUATED so the gate genuinely discriminates.
-// Each of the five axes pays partial credit across a band (not a near-binary
-// max), and the band position is fixed by a concept-derived hash, so coherent
-// concepts spread across ~60-100 and weak ones fall under the REJECT floor.
-// User-typed metaphors are graded by real genre fit (no flat +30 inflation).
-function _scoreStage1(c) {
-  const { q } = c;
-  let s = 0;
-  const prim = q.genre.primary;
-  // Genre↔Metaphor fit (0-30). Home image is strongest but still varies by which
-  // family/genre it is; a borrow is mid-band friction; a metaphor that claims no
-  // home and isn't a borrow fights the genre and earns little.
-  const m = q.metaphor;
-  if (m) {
-    const j = _prismHash01((m.token || '') + '|' + (m.family || '') + '|' + prim);
-    if (m.genres && m.genres.includes(prim)) {
-      s += 22 + Math.round(j * 8);          // 22-30 home fit
-    } else if (m.fusionBorrow && q.genre.secondary && _normalizeGenreKey(q.genre.secondary) === m.borrow) {
-      s += 20 + Math.round(j * 8);          // 20-28 borrow from the fusion partner (spec: +20)
-    } else if (m.borrow) {
-      s += 8 + Math.round(j * 10);          // 8-18 intentional cross-genre friction
-    } else {
-      s += Math.round(j * 6);               // 0-6 metaphor fights / has no genre claim
-    }
-  }
-  // Subject↔Perspective fit. WHO/VOICE on an agent-less abstraction is the failure
-  // mode → hard penalty so the floor binds. Otherwise graded by how well the axis
-  // suits the subject's agency (agents take any lens cleanly; abstractions read
-  // best through EYES/WHEN), with concept jitter inside the band.
-  const abstraction = q.subject.agency === 'abstraction';
-  const whoVoice = q.flip.axis === 'WHO' || q.flip.axis === 'VOICE';
-  const ja = _prismHash01((q.subject.surface || '') + '|' + q.flip.axis);
-  if (abstraction && whoVoice) {
-    s -= 25;                                // the documented failure pairing
-  } else if (abstraction) {
-    s += 13 + Math.round(ja * 7);           // 13-20 abstraction through EYES/WHEN
-  } else {
-    s += 18 + Math.round(ja * 7);           // 18-25 agent takes any lens
-  }
-  // Genre↔Perspective legality (0-20). perspectiveRotation lives under LYRIC_CRAFT_UNIVERSAL.
-  const legal = (LYRIC_CRAFT_UNIVERSAL.perspectiveRotation && LYRIC_CRAFT_UNIVERSAL.perspectiveRotation.genres) || [];
-  const jl = _prismHash01(prim + '|' + q.flip.axis + '|legal');
-  s += legal.includes(prim) ? (14 + Math.round(jl * 6)) : (2 + Math.round(jl * 8)); // 14-20 vs 2-10
-  // Fusion quality (0-15). Fusions read their real compat; singles are graded by
-  // genre weight so a marquee single beats a fringe one instead of all flat 12.
-  if (q.genre.mode === 'fusion' && q.genre.quality && isFinite(q.genre.quality.overall)) {
-    s += (q.genre.quality.overall / 100) * 15;
-  } else {
-    const w = Number(SINGLE_GENRE_WEIGHTS[prim]) || Number(SINGLE_GENRE_WEIGHTS[_normalizeGenreKey(prim)]) || 0;
-    const ws = Object.values(SINGLE_GENRE_WEIGHTS).filter(x => isFinite(x));
-    const maxW = ws.length ? Math.max(...ws) : 1;
-    s += 6 + (maxW > 0 ? (w / maxW) : 0.5) * 9;   // 6-15 by genre strength
-  }
-  // Metaphor over-extension risk (0-10): a cross-genre borrow is likelier to over-extend.
-  const jo = _prismHash01((m && m.token || '') + '|over');
-  s += (m && m.borrow) ? (3 + Math.round(jo * 4)) : (7 + Math.round(jo * 3));
-  return { s };
-}
-
-function _scorePrism(q) {
-  const c = { q };
-  Object.assign(c, _scoreStage1(c));
-  const { s } = c;
-  return Math.max(0, Math.min(100, Math.round(s)));
-}
-
 // Roll all dials N times, score, return the best CONCEPT BRIEF (no prompt/system —
 // that's what makes it the inverse of Lucky).
 // params: { g1?, g2?, subject?, subjectPool?, metaphor?, flipAxis? (WHO|WHEN|EYES|VOICE),
 //           phrase?, phraseStrategy?, phraseMode? ('auto'|true), spice?, candidates?, allowedGenres? }.
 const _capFirst = s => String(s || '').replace(/^\s*([a-z])/, (m, c) => m.replace(c, c.toUpperCase()));
-function _prismConceptStage1(c) {
+function _prismConceptSetup(c) {
   const { params } = c;
   const N = Math.max(1, Math.min(parseInt(params.candidates, 10) || 5, 12));
   // Phrase-flip activates when the user types a phrase, forces it on, or opts into
@@ -278,7 +201,7 @@ function _prismConceptStage1(c) {
   return { N, phraseOn, REJECT, MAX_ATTEMPTS, pinned };
 }
 
-function _prismConceptStage2(c) {
+function _prismConceptBest(c) {
   const { params, N, phraseOn, REJECT, MAX_ATTEMPTS } = c;
   let best = null, attempts = 0;
   while (attempts < MAX_ATTEMPTS) {
@@ -307,7 +230,7 @@ function _prismConceptStage2(c) {
   return { best, g, displayGenreLabel, m };
 }
 
-function _prismConceptStage3(c) {
+function _prismConceptTouch(c) {
   const { m } = c;
   // touch = what PEOPLE read (conceptLine); touchModel adds the borrow's nod
   // instruction, which belongs only in the model-facing promptDirective.
@@ -319,7 +242,7 @@ function _prismConceptStage3(c) {
   return { touch, touchModel };
 }
 
-function _prismConceptStage4(c) {
+function _prismConceptLines(c) {
   const { best, displayGenreLabel, m, touch, touchModel } = c;
   // ── TWO fields (punch-list #2) ──────────────────────────────────────────────
   // conceptLine    = HUMAN description (genre + subject + human strategy desc +
@@ -353,7 +276,7 @@ function _prismConceptStage4(c) {
   return { conceptLine, promptDirective };
 }
 
-function _prismConceptStageResult(c) {
+function _prismConceptResult(c) {
   const { params, N, REJECT, pinned, best, g, displayGenreLabel, m, conceptLine, promptDirective } = c;
   return {
     version: 'prism-1',
@@ -376,11 +299,11 @@ function _prismConceptStageResult(c) {
 function buildPrismConcept(params) {
   params = params || {};
   const c = { params };
-  Object.assign(c, _prismConceptStage1(c));
-  Object.assign(c, _prismConceptStage2(c));
-  Object.assign(c, _prismConceptStage3(c));
-  Object.assign(c, _prismConceptStage4(c));
-  return _prismConceptStageResult(c);
+  Object.assign(c, _prismConceptSetup(c));
+  Object.assign(c, _prismConceptBest(c));
+  Object.assign(c, _prismConceptTouch(c));
+  Object.assign(c, _prismConceptLines(c));
+  return _prismConceptResult(c);
 }
 
-module.exports = { PHRASE_FLIP_STRATEGIES, rollPhraseDial, _scorePrism, buildPrismConcept };
+module.exports = { PHRASE_FLIP_STRATEGIES, rollPhraseDial, buildPrismConcept };

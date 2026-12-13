@@ -11,7 +11,7 @@ const { GENRE_SECTION_DNA } = require('./_brain-section-dna');
 // Baked into the server — returns structured advice the client can display.
 // ═══════════════════════════════════════════════════════════════════════════
 
-function _intelStage1(c) {
+function _intelInputs(c) {
   const { params } = c;
   const {
     genre = 'pop',
@@ -19,10 +19,6 @@ function _intelStage1(c) {
     mood = '',
     hookScore = 0,
     scoreBreakdown = {},
-    title = '',
-    verdict = '',
-    structure = 'standard',
-    lyrics = '',
   } = params || {};
 
   const genreLabel = GENRE_LABELS[genre] || genre;
@@ -36,7 +32,7 @@ function _intelStage1(c) {
   return { genre, topic, mood, hookScore, scoreBreakdown, genreLabel, gb, outliers, hasDims };
 }
 
-function _intelStage2(c) {
+function _intelScores(c) {
   const { hookScore, scoreBreakdown, hasDims } = c;
   let lyricCraft, structScore, genreDNA, hookStrength;
   if (hasDims) {
@@ -62,7 +58,7 @@ function _intelStage2(c) {
   return { lyricCraft, structScore, genreDNA, hookStrength, weakest, suggestions };
 }
 
-function _intelStage3(c) {
+function _intelHookTips(c) {
   const { genreLabel, lyricCraft, suggestions, hookStrength } = c;
 
   // --- LYRIC CRAFT suggestions ---
@@ -89,7 +85,7 @@ function _intelStage3(c) {
   return {};
 }
 
-function _intelStage4(c) {
+function _intelCraftTips(c) {
   const { genre, genreLabel, structScore, suggestions } = c;
 
   // --- STRUCTURE suggestions ---
@@ -108,7 +104,7 @@ function _intelStage4(c) {
   return {};
 }
 
-function _intelStage5(c) {
+function _intelGenreTips(c) {
   const { genreLabel, gb, outliers, genreDNA, suggestions, topic, mood, hookScore } = c;
 
   // --- GENRE DNA suggestions ---
@@ -139,7 +135,7 @@ function _intelStage5(c) {
   return {};
 }
 
-function _intelStage6(c) {
+function _intelTopSuggestions(c) {
   const { suggestions } = c;
   const top3 = suggestions.slice(0, 3);
   return { top3 };
@@ -147,12 +143,12 @@ function _intelStage6(c) {
 
 function buildPromptIntelligence(params) {
   const c = { params };
-  Object.assign(c, _intelStage1(c));
-  Object.assign(c, _intelStage2(c));
-  _intelStage3(c);
-  _intelStage4(c);
-  _intelStage5(c);
-  Object.assign(c, _intelStage6(c));
+  Object.assign(c, _intelInputs(c));
+  Object.assign(c, _intelScores(c));
+  _intelHookTips(c);
+  _intelCraftTips(c);
+  _intelGenreTips(c);
+  Object.assign(c, _intelTopSuggestions(c));
   const { hookScore, genreLabel, weakest, top3 } = c;
   return {
     score: hookScore,
@@ -162,7 +158,7 @@ function buildPromptIntelligence(params) {
   };
 }
 
-function _prodDataStage1(c) {
+function _prodDataParts(c) {
   const { genre, substyle } = c;
   const baseFx = GENRE_FX_PROFILES[genre]  || {};
   // Merge substyle-specific FX overrides on top of genre default. The override
@@ -187,7 +183,7 @@ function _prodDataStage1(c) {
   return { fx, inheritNote, pl, mst };
 }
 
-function _prodDataStageResult(c) {
+function _prodDataResult(c) {
   const { substyle, fx, inheritNote, pl, mst } = c;
   return {
     fxChain: Object.keys(fx).length ? [
@@ -222,8 +218,8 @@ function _prodDataStageResult(c) {
 
 function buildProductionData(genre, substyle) {
   const c = { genre, substyle };
-  Object.assign(c, _prodDataStage1(c));
-  return _prodDataStageResult(c);
+  Object.assign(c, _prodDataParts(c));
+  return _prodDataResult(c);
 }
 
 const BREATH_TECHNIQUES_10 = [

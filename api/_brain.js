@@ -11,7 +11,7 @@
 const { buildVocalDescriptorNote, selectVocalDescriptors } = require('./_vocal-descriptors');
 const { buildSurpriseNote, selectSurpriseMoves } = require('./_surprise-engine');
 const { GENRE_BIBLE } = require('./_brain-genre-bible');
-const { MUSIC_THEORY_BIBLE } = require('./_brain-vocables-theory');
+const { MUSIC_THEORY_BIBLE } = require('./_brain-music-theory');
 require('./_brain-substyle-notes');
 require('./_brain-substyle-suno');
 require('./_brain-rap-adlibs-comedy');
@@ -58,8 +58,10 @@ const { FEEDBACK_DIMENSIONS, buildEditPrompt, buildFeedbackPrompt } = require('.
 const { buildSongBlendPrompt } = require('./_brain-song-blend');
 const { BREATH_PROFILES, BREATH_TECHNIQUES_10, buildProductionData, buildPromptIntelligence, buildSingerNotesInstruction } = require('./_brain-intelligence-breath');
 const { MOOD_SUNO_MODIFIERS, SUNO_GEN_SETTINGS_BASE, SUNO_VARIETY_LOCK, SUNO_VARIETY_REASON, V6_VARIANT_DIRECTIVES, buildSunoSettings, buildV6EditDirective } = require('./_brain-suno-settings');
-const { PHRASE_BANK, SINGLE_GENRE_WEIGHTS, SUBJECT_SEED, buildMetaphorBank, pickWeighted, rollFlipDial, rollGenreDial, rollMetaphorDial, rollSubjectDial } = require('./_brain-prism-dials');
-const { PHRASE_FLIP_STRATEGIES, _scorePrism, buildPrismConcept, rollPhraseDial } = require('./_brain-prism-phrases');
+const { PHRASE_BANK, SINGLE_GENRE_WEIGHTS, SUBJECT_SEED, pickWeighted, rollFlipDial, rollGenreDial, rollSubjectDial } = require('./_brain-prism-dials');
+const { buildMetaphorBank, rollMetaphorDial } = require('./_brain-prism-metaphor');
+const { PHRASE_FLIP_STRATEGIES, buildPrismConcept, rollPhraseDial } = require('./_brain-prism-phrases');
+const { _scorePrism } = require('./_brain-prism-score');
 const { buildPrismSongPrompt } = require('./_brain-prism-song-prompt');
 const { CAST_PRESETS, CONTRACT_MOVES, buildCastNote, checkCast, checkStyleLyricContract } = require('./_brain-contract-cast');
 require('./_brain-homophones');

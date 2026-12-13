@@ -10,11 +10,11 @@ const { OFF_THE_TOP_DIRECTIVE, VIRAL_GENRE_WHITELIST, VIRAL_PRODUCER_DIRECTIVE }
 const { buildGenreCraftNote } = require('./_brain-rap-styles');
 const { buildPunchlineCraftNote } = require('./_brain-punchline-craft');
 const { bracketInstructionServer } = require('./_brain-brackets-utils');
-const { _songStage1, _songStage2, _songStage3, _songStage4, _songStage4b, _songStage5, _songStage6, _songStage7, _songStage8, _songStage9 } = require('./_brain-song-stages-a');
-const { _songStage10, _songStage11, _songStage12, _songStage13, _songStage14, _songStage15, _songStage16, _songStage17, _songStage18 } = require('./_brain-song-stages-b');
-const { _songStage19, _songStage20, _songStage21, _songStage22, _songStage23, _songStage24, _songStage25 } = require('./_brain-song-stages-c');
+const { _songInputs, _songMoodVocalStructure, _songBibleAndOutliers, _songTheoryNote, _songSubstyleAndVoice, _songAlbumNote, _songAgeAndGenreNotes, _songHookAndBlend, _songSystemAndArchetypes, _songSectionNotes } = require('./_brain-song-stages-a');
+const { _songIntroAndChorusNotes, _songSettingAndCraft, _songRhymeAndEraNotes, _songGraftAndKey, _songKeyArcAndSyllables, _songPrinceAndCliche, _songProductionAndBass, _songChorusIntro, _songMelodyShapeNotes } = require('./_brain-song-stages-b');
+const { _songPopDropAndAvoids, _songPlatformAndSpecificity, _songLyricCraftNotes, _songVocalAndLoopAnchor, _songSurpriseNote, _songBriefTail, _songAggressionAndCoach } = require('./_brain-song-stages-c');
 
-function _songPromptText1({ genreLabel, coachRewriteNote, genre, topic, mood, vocal, structStr, structure, quality, eraMap, era, lengthMap, length, substyleNote, substyleSunoLock, bibleNote, counterNote, outlierSongsNote, theoryNote, blendNote, albumNote, ageNote, genreSpecificNote, hookNote, hookStructNote, voiceNote, emotionalArcNote, seedLineNote, openingImageNote, settingNote, continuityNote, craftBlock, syllableNote, princeMethodNote, oneNoteMelodyNote, intervalMapNote, melodicClicheNote, rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote, graftNote, featuredGuest, invertCounterNote, swing, syllableDensity, southpaw, keyPsychNote, modulationNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote, specificityNote, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, aggressionNote, introNote, chorusIntroNote, preChorusNote, bridgeNote, verse2Note, postChorusNote, popDropNote, interludeNote, outroNote, platinumNote, adlibNote, melodicBassNote, productionNote, antiDropNote, vocalDescriptorNote, freestyleSongLock, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, bracketMode, substyle, platformNote, genreCraft, params, punchlineCraft }) {
+function _songBriefText({ genreLabel, coachRewriteNote, genre, topic, mood, vocal, structStr, structure, quality, eraMap, era, lengthMap, length, substyleNote, substyleSunoLock, bibleNote, counterNote, outlierSongsNote, theoryNote, blendNote, albumNote, ageNote, genreSpecificNote, hookNote, hookStructNote, voiceNote, emotionalArcNote, seedLineNote, openingImageNote, settingNote, continuityNote, craftBlock, syllableNote, princeMethodNote, oneNoteMelodyNote, intervalMapNote, melodicClicheNote, rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote, graftNote, featuredGuest, invertCounterNote, swing, syllableDensity, southpaw, keyPsychNote, modulationNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote, specificityNote, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, aggressionNote, introNote, chorusIntroNote, preChorusNote, bridgeNote, verse2Note, postChorusNote, popDropNote, interludeNote, outroNote, platinumNote, adlibNote, melodicBassNote, productionNote, antiDropNote, vocalDescriptorNote, freestyleSongLock, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, bracketMode, substyle, platformNote, genreCraft, params, punchlineCraft }) {
   return `Write a complete, production-ready ${genreLabel} song at the highest possible level of craft.
 ${coachRewriteNote}${buildCraftFirewallNote()}${buildMetaphorBalanceNote()}${buildMetaphorPaletteNote(genre)}
 
@@ -52,7 +52,7 @@ VERDICT: [one sentence on why this song will connect with listeners]
 `;
 }
 
-function _songPromptText2({ _cleanSeed }) {
+function _songCraftText({ _cleanSeed }) {
   return `HOOK ISOLATION:
 [Copy the chorus lyrics here ONLY — nothing else. This is the hook in isolation for quick review.]
 
@@ -90,7 +90,7 @@ So, in both directions:
 `;
 }
 
-function _songPromptText3({ _sunoSpec, _heavyBriefTail }) {
+function _songCloseText({ _sunoSpec, _heavyBriefTail }) {
   return `• Every EAR CANDY element must be tagged where it lands — at minimum on its first appearance. A foghorn in the style prompt means [Foghorn] in the intro.
 • The HOOK ARRANGEMENT must be visible in the chorus body. If the hook is a crew chant with stomps and claps, the chorus carries [Crowd Chant], [Stomps], [Claps] — not just the word "chant" in the style string.
 • Conversely: no bracket tag in the lyrics may describe a sound the SONG PROMPT never mentions. If the lyrics say [Organ], the style prompt names an organ.
@@ -125,42 +125,42 @@ SONIC REFERENCES:
 [3 production reference points — no artist names, describe the sonic feel]${_heavyBriefTail}`;
 }
 
-function _songStage26(c) {
+function _songPromptBody(c) {
   const { params, genre, structure, era, length, quality, substyle, bracketMode, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, featuredGuest, genreCraft, punchlineCraft, swing, syllableDensity, southpaw, topic, mood, vocal, genreLabel, structStr, freestyleSongLock, bibleNote, counterNote, outlierSongsNote, theoryNote, substyleNote, substyleSunoLock, voiceNote, albumNote, ageNote, genreSpecificNote, hookNote, blendNote, eraMap, lengthMap, bridgeNote, outroNote, verse2Note, preChorusNote, postChorusNote, introNote, openingImageNote, settingNote, continuityNote, craftBlock, interludeNote, hookStructNote, rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote, graftNote, invertCounterNote, keyPsychNote, modulationNote, emotionalArcNote, _cleanSeed, seedLineNote, syllableNote, princeMethodNote, melodicClicheNote, productionNote, antiDropNote, melodicBassNote, chorusIntroNote, oneNoteMelodyNote, intervalMapNote, popDropNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote, platformNote, _sunoSpec, specificityNote, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, platinumNote, adlibNote, vocalDescriptorNote, _heavyBriefTail, aggressionNote, coachRewriteNote } = c;
 
-  const prompt = (_songPromptText1({ genreLabel, coachRewriteNote, genre, topic, mood, vocal, structStr, structure, quality, eraMap, era, lengthMap, length, substyleNote, substyleSunoLock, bibleNote, counterNote, outlierSongsNote, theoryNote, blendNote, albumNote, ageNote, genreSpecificNote, hookNote, hookStructNote, voiceNote, emotionalArcNote, seedLineNote, openingImageNote, settingNote, continuityNote, craftBlock, syllableNote, princeMethodNote, oneNoteMelodyNote, intervalMapNote, melodicClicheNote, rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote, graftNote, featuredGuest, invertCounterNote, swing, syllableDensity, southpaw, keyPsychNote, modulationNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote, specificityNote, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, aggressionNote, introNote, chorusIntroNote, preChorusNote, bridgeNote, verse2Note, postChorusNote, popDropNote, interludeNote, outroNote, platinumNote, adlibNote, melodicBassNote, productionNote, antiDropNote, vocalDescriptorNote, freestyleSongLock, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, bracketMode, substyle, platformNote, genreCraft, params, punchlineCraft }) + _songPromptText2({ _cleanSeed }) + _songPromptText3({ _sunoSpec, _heavyBriefTail }));
+  const prompt = (_songBriefText({ genreLabel, coachRewriteNote, genre, topic, mood, vocal, structStr, structure, quality, eraMap, era, lengthMap, length, substyleNote, substyleSunoLock, bibleNote, counterNote, outlierSongsNote, theoryNote, blendNote, albumNote, ageNote, genreSpecificNote, hookNote, hookStructNote, voiceNote, emotionalArcNote, seedLineNote, openingImageNote, settingNote, continuityNote, craftBlock, syllableNote, princeMethodNote, oneNoteMelodyNote, intervalMapNote, melodicClicheNote, rhymeNote, eraVocNote, eraUndertoneNote, breakRuleNote, graftNote, featuredGuest, invertCounterNote, swing, syllableDensity, southpaw, keyPsychNote, modulationNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote, specificityNote, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, aggressionNote, introNote, chorusIntroNote, preChorusNote, bridgeNote, verse2Note, postChorusNote, popDropNote, interludeNote, outroNote, platinumNote, adlibNote, melodicBassNote, productionNote, antiDropNote, vocalDescriptorNote, freestyleSongLock, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, bracketMode, substyle, platformNote, genreCraft, params, punchlineCraft }) + _songCraftText({ _cleanSeed }) + _songCloseText({ _sunoSpec, _heavyBriefTail }));
   return { prompt };
 }
 
 function buildSongPrompt(params) {
   const c = { params };
-  Object.assign(c, _songStage1(c));
-  Object.assign(c, _songStage2(c));
-  Object.assign(c, _songStage3(c));
-  Object.assign(c, _songStage4(c));
-  Object.assign(c, _songStage4b(c));
-  Object.assign(c, _songStage5(c));
-  Object.assign(c, _songStage6(c));
-  Object.assign(c, _songStage7(c));
-  Object.assign(c, _songStage8(c));
-  Object.assign(c, _songStage9(c));
-  Object.assign(c, _songStage10(c));
-  Object.assign(c, _songStage11(c));
-  Object.assign(c, _songStage12(c));
-  Object.assign(c, _songStage13(c));
-  Object.assign(c, _songStage14(c));
-  Object.assign(c, _songStage15(c));
-  Object.assign(c, _songStage16(c));
-  Object.assign(c, _songStage17(c));
-  Object.assign(c, _songStage18(c));
-  Object.assign(c, _songStage19(c));
-  Object.assign(c, _songStage20(c));
-  Object.assign(c, _songStage21(c));
-  Object.assign(c, _songStage22(c));
-  Object.assign(c, _songStage23(c));
-  Object.assign(c, _songStage24(c));
-  Object.assign(c, _songStage25(c));
-  Object.assign(c, _songStage26(c));
+  Object.assign(c, _songInputs(c));
+  Object.assign(c, _songMoodVocalStructure(c));
+  Object.assign(c, _songBibleAndOutliers(c));
+  Object.assign(c, _songTheoryNote(c));
+  Object.assign(c, _songSubstyleAndVoice(c));
+  Object.assign(c, _songAlbumNote(c));
+  Object.assign(c, _songAgeAndGenreNotes(c));
+  Object.assign(c, _songHookAndBlend(c));
+  Object.assign(c, _songSystemAndArchetypes(c));
+  Object.assign(c, _songSectionNotes(c));
+  Object.assign(c, _songIntroAndChorusNotes(c));
+  Object.assign(c, _songSettingAndCraft(c));
+  Object.assign(c, _songRhymeAndEraNotes(c));
+  Object.assign(c, _songGraftAndKey(c));
+  Object.assign(c, _songKeyArcAndSyllables(c));
+  Object.assign(c, _songPrinceAndCliche(c));
+  Object.assign(c, _songProductionAndBass(c));
+  Object.assign(c, _songChorusIntro(c));
+  Object.assign(c, _songMelodyShapeNotes(c));
+  Object.assign(c, _songPopDropAndAvoids(c));
+  Object.assign(c, _songPlatformAndSpecificity(c));
+  Object.assign(c, _songLyricCraftNotes(c));
+  Object.assign(c, _songVocalAndLoopAnchor(c));
+  Object.assign(c, _songSurpriseNote(c));
+  Object.assign(c, _songBriefTail(c));
+  Object.assign(c, _songAggressionAndCoach(c));
+  Object.assign(c, _songPromptBody(c));
   const { system, prompt } = c;
   return { system, prompt };
 }

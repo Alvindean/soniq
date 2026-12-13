@@ -191,7 +191,7 @@ const _BLEND_EXCLUDE_CLASH = {
   hiphop: /trap|808|rap|hip-?hop|drill/i, rnb: /r&b|melisma|auto-?tune/i, latin: /latin|reggaeton|dembow/i, reggaeton: /reggaeton|dembow|latin/i,
   reggae: /reggae|dub/i, afrobeats: /afro/i, kpop: /k-?pop/i, pop: /pop/i,
 };
-function _sunoStage1(c) {
+function _sunoBaseSettings(c) {
   const { hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest, genre } = c;
   const _req = { hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest };
   const _clashKeys = [blend && blend.genre2, graftGenre].filter(k => k && k !== genre);
@@ -200,14 +200,11 @@ function _sunoStage1(c) {
   return { _req, _clashes, base };
 }
 
-function _sunoStage2(c) {
-  const { base, userExcludes, _clashes, genre, mood, _req, structure, aggression, lyricTier, rapStyle, userLearning } = c;
-  let weirdness = base.weirdness;
-  let styleInfluence = base.styleInfluence;
-  // Per-song Suno "Exclude Styles" value. Insertion order = priority (user
-  // excludes first so they survive the 10-item cap, then genre defaults, then
-  // the genre's vocal anti-defaults). Strip any leading "no " — the Exclude
-  // Styles box already means "exclude these" — lowercase, 40-char clamp.
+// Per-song Suno "Exclude Styles" value. Insertion order = priority (user
+// excludes first so they survive the 10-item cap, then genre defaults, then
+// the genre's vocal anti-defaults). Strip any leading "no " — the Exclude
+// Styles box already means "exclude these" — lowercase, 40-char clamp.
+function _sunoExcludes({ base, userExcludes, _clashes, genre, mood, _req }) {
   const _normEx = (e) => String(e).replace(/^no\s+/i, '').trim().toLowerCase().slice(0, 40);
   const excludes = new Set();
   (Array.isArray(userExcludes) ? userExcludes : []).forEach(e => { const c = _normEx(e); if (c) excludes.add(c); });
@@ -216,72 +213,68 @@ function _sunoStage2(c) {
     const _vd = selectVocalDescriptors({ genre, mood, autoMode: true, sungHook: _wantsSungHook(_req), allowAutotune: _wantsAutotune(_req) });
     ((_vd && _vd.negative_list) || []).forEach(e => { const c = _normEx(e); if (c && !_clashes(c)) excludes.add(c); });
   } catch (_) { /* vocal resolver optional — genre defaults still carry the exclude */ }
-
-  // Word-boundary mood match (same pattern as anti-cliche / speed-gears)
-  const moodNorm = ' ' + (mood || '').toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ').trim() + ' ';
-  for (const [key, mod] of Object.entries(MOOD_SUNO_MODIFIERS)) {
-    if (moodNorm.includes(' ' + key + ' ')) {
-      weirdness += mod.weirdness;
-      styleInfluence += mod.styleInfluence;
-    }
-  }
-
-  // Structure modifier
-  const structMod = STRUCTURE_SUNO_MODIFIERS[structure];
-  if (structMod) {
-    weirdness += structMod.weirdness;
-    styleInfluence += structMod.styleInfluence;
-  }
-
-  // Aggression modifier (hip-hop only — production intensity nudges genre lock)
-  if (genre === 'hiphop' && aggression) {
-    const aggrMod = AGGRESSION_SUNO_MODIFIERS[String(aggression).toLowerCase()];
-    if (aggrMod) {
-      weirdness += aggrMod.weirdness;
-      styleInfluence += aggrMod.styleInfluence;
-    }
-  }
-
-  // Lyric tier modifier (universal — radio = locked, archival = experimental)
-  if (lyricTier) {
-    const tierMod = LYRIC_TIER_SUNO_MODIFIERS[String(lyricTier).toLowerCase()];
-    if (tierMod) {
-      weirdness += tierMod.weirdness;
-      styleInfluence += tierMod.styleInfluence;
-    }
-  }
-
-  // Rap substyle modifier (hip-hop only — some styles are more experimental)
-  if (genre === 'hiphop' && rapStyle) {
-    const experimentalStyles = new Set(['cloud-rap','abstract-rap','jazz-rap','mosaic-flow','analog-melodic']);
-    const lockedStyles = new Set(['drill','uk-drill','trap','anthem-rap','hyphy-rap']);
-    if (experimentalStyles.has(rapStyle)) { weirdness += 10; styleInfluence -= 5; }
-    if (lockedStyles.has(rapStyle)) { weirdness -= 5; styleInfluence += 5; }
-  }
-
-  // Learning overlay — Phase 2
-  let learningApplied = false;
-  if (userLearning && typeof userLearning.sampleSize === 'number' && userLearning.sampleSize >= 3) {
-    const w = Math.min(0.5, userLearning.sampleSize / 20);
-    if (typeof userLearning.avgWeirdness === 'number') {
-      weirdness = Math.round(weirdness * (1 - w) + userLearning.avgWeirdness * w);
-    }
-    if (typeof userLearning.avgStyleInfluence === 'number') {
-      styleInfluence = Math.round(styleInfluence * (1 - w) + userLearning.avgStyleInfluence * w);
-    }
-    if (Array.isArray(userLearning.excludeHits)) {
-      userLearning.excludeHits.forEach(e => excludes.add(e));
-    }
-    learningApplied = true;
-  }
-
-  // Clamp + cap exclude list
-  weirdness = Math.max(0, Math.min(100, Math.round(weirdness)));
-  styleInfluence = Math.max(0, Math.min(100, Math.round(styleInfluence)));
-  return { weirdness, styleInfluence, excludes, learningApplied };
+  return excludes;
 }
 
-function _sunoStage3(c) {
+const EXPERIMENTAL_RAP_STYLES = new Set(['cloud-rap','abstract-rap','jazz-rap','mosaic-flow','analog-melodic']);
+const LOCKED_RAP_STYLES = new Set(['drill','uk-drill','trap','anthem-rap','hyphy-rap']);
+
+// Rap substyle nudges (hip-hop only — some styles are more experimental).
+function _rapStyleMods(genre, rapStyle) {
+  if (genre !== 'hiphop' || !rapStyle) return [];
+  const mods = [];
+  if (EXPERIMENTAL_RAP_STYLES.has(rapStyle)) mods.push({ weirdness: 10, styleInfluence: -5 });
+  if (LOCKED_RAP_STYLES.has(rapStyle)) mods.push({ weirdness: -5, styleInfluence: 5 });
+  return mods;
+}
+
+// Every weirdness / style-influence nudge for this song, in the order applied:
+// mood words (word-boundary match), structure, aggression (hip-hop only),
+// lyric tier, then rap substyle.
+function _sunoModifiers({ mood, structure, genre, aggression, lyricTier, rapStyle }) {
+  const mods = [];
+  const moodNorm = ' ' + (mood || '').toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ').trim() + ' ';
+  for (const [key, mod] of Object.entries(MOOD_SUNO_MODIFIERS)) {
+    if (moodNorm.includes(' ' + key + ' ')) mods.push(mod);
+  }
+  mods.push(STRUCTURE_SUNO_MODIFIERS[structure]);
+  if (genre === 'hiphop' && aggression) mods.push(AGGRESSION_SUNO_MODIFIERS[String(aggression).toLowerCase()]);
+  if (lyricTier) mods.push(LYRIC_TIER_SUNO_MODIFIERS[String(lyricTier).toLowerCase()]);
+  return [...mods.filter(Boolean), ..._rapStyleMods(genre, rapStyle)];
+}
+
+// Learning overlay (Phase 2): blend toward the user's own averages once they
+// have 3+ rated songs, and add their exclude hits.
+function _sunoLearned(weirdness, styleInfluence, userLearning, excludes) {
+  if (!(userLearning && typeof userLearning.sampleSize === 'number' && userLearning.sampleSize >= 3)) {
+    return { weirdness, styleInfluence, learningApplied: false };
+  }
+  const w = Math.min(0.5, userLearning.sampleSize / 20);
+  if (typeof userLearning.avgWeirdness === 'number') {
+    weirdness = Math.round(weirdness * (1 - w) + userLearning.avgWeirdness * w);
+  }
+  if (typeof userLearning.avgStyleInfluence === 'number') {
+    styleInfluence = Math.round(styleInfluence * (1 - w) + userLearning.avgStyleInfluence * w);
+  }
+  if (Array.isArray(userLearning.excludeHits)) userLearning.excludeHits.forEach(e => excludes.add(e));
+  return { weirdness, styleInfluence, learningApplied: true };
+}
+
+const clamp100 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+
+function _sunoInfluenceAndExcludes(c) {
+  const excludes = _sunoExcludes(c);
+  let weirdness = c.base.weirdness;
+  let styleInfluence = c.base.styleInfluence;
+  for (const mod of _sunoModifiers(c)) {
+    weirdness += mod.weirdness;
+    styleInfluence += mod.styleInfluence;
+  }
+  const learned = _sunoLearned(weirdness, styleInfluence, c.userLearning, excludes);
+  return { weirdness: clamp100(learned.weirdness), styleInfluence: clamp100(learned.styleInfluence), excludes, learningApplied: learned.learningApplied };
+}
+
+function _sunoMaxMode(c) {
   const { length } = c;
 
   // v6 Max Mode — recommended past the ~2 minute mark (Suno's own guidance),
@@ -291,7 +284,7 @@ function _sunoStage3(c) {
   return { _maxMode };
 }
 
-function _sunoStageResult(c) {
+function _sunoSettingsResult(c) {
   const { userLearning, lyricTier, weirdness, styleInfluence, excludes, learningApplied, _maxMode } = c;
   return {
     weirdness,
@@ -314,10 +307,10 @@ function _sunoStageResult(c) {
 
 function buildSunoSettings({ genre, substyle, mood, structure, rapStyle, userLearning, aggression, lyricTier, userExcludes, length, hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest }) {
   const c = { genre, substyle, mood, structure, rapStyle, userLearning, aggression, lyricTier, userExcludes, length, hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest };
-  Object.assign(c, _sunoStage1(c));
-  Object.assign(c, _sunoStage2(c));
-  Object.assign(c, _sunoStage3(c));
-  return _sunoStageResult(c);
+  Object.assign(c, _sunoBaseSettings(c));
+  Object.assign(c, _sunoInfluenceAndExcludes(c));
+  Object.assign(c, _sunoMaxMode(c));
+  return _sunoSettingsResult(c);
 }
 
 module.exports = { SUNO_GEN_SETTINGS_BASE, MOOD_SUNO_MODIFIERS, SUNO_VARIETY_LOCK, SUNO_VARIETY_REASON, buildV6EditDirective, V6_VARIANT_DIRECTIVES, buildSunoSettings };

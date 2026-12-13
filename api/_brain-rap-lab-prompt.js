@@ -13,7 +13,7 @@ const { buildLyricTierNote } = require('./_brain-lyric-tiers');
 const { buildEmotionalVelocityNote, buildRegionNote } = require('./_brain-velocity-region');
 const { buildAcademicFrameworkNote, buildEdgeNote } = require('./_brain-academia-edge');
 const { STRUCTURES, STRUCTURE_OPENING_HINTS } = require('./_brain-blend-structures');
-const { GENRE_SUNO_BRACKETS, HOOK_STYLE_NOTES } = require('./_brain-agents-lucky');
+const { HOOK_STYLE_NOTES } = require('./_brain-agents-lucky');
 const { bracketInstructionServer, sanitizeInput } = require('./_brain-brackets-utils');
 const { buildContinuityNote, buildStagingPair } = require('./_brain-staging');
 const { buildEraCraftNotes, buildFlowCraftNotes, buildSignatureCraftNotes, buildStyleCraftNotes } = require('./_brain-flow-craft');
@@ -28,16 +28,14 @@ const { OFF_THE_TOP_DIRECTIVE, VIRAL_GENRE_WHITELIST, VIRAL_PRODUCER_DIRECTIVE }
 const { SAMPLE_HOOK_DIRECTIVE, _rapLabSharedSettingsNote, buildFeaturedGuestNote, buildProducerTemplateNote } = require('./_brain-rap-lab-notes');
 const { buildSingerNotesInstruction } = require('./_brain-intelligence-breath');
 
-function _rapLabStage1(c) {
+function _rapLabInputs(c) {
   const { params } = c;
   const {
-    genre = 'hiphop',
     topic: rawTopic = 'the streets',
     mood: rawMood = 'Defiant',
     vocal: rawVocal = 'Auto-Tune / Melodic trap',
     structure = 'standard',
     quality = 'radio-ready',
-    era = 'current',
     rapStyle = 'trap',
     rapDimensions = {},
     hookStyle = 'auto',
@@ -59,7 +57,7 @@ function _rapLabStage1(c) {
   return { structure, quality, rapStyle, rapDimensions, hookStyle, freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, barSwitch, breakRule, length, punchlineCraft, featuredGuest, topic, mood, vocal };
 }
 
-function _rapLabStage2(c) {
+function _rapLabStyleId(c) {
   const { rapStyle } = c;
 
   // Frontend sends underscore keys (g_funk, boom_bap); backend uses hyphen keys (g-funk, boom-bap).
@@ -90,7 +88,7 @@ function _rapLabStage2(c) {
   return { RAP_STYLE_MAP, normalizedId };
 }
 
-function _rapLabStage3(c) {
+function _rapLabStyle(c) {
   const { RAP_STYLE_MAP, normalizedId, rapDimensions } = c;
   const backendId    = RAP_STYLE_MAP[normalizedId] || normalizedId;
   const style = RAP_STYLES[backendId] || RAP_STYLES.trap;
@@ -120,7 +118,7 @@ function _rapLabStage3(c) {
   return { backendId, style, dims };
 }
 
-function _rapLabStage4(c) {
+function _rapLabHookAndSunoLocks(c) {
   const { structure, freestyleMode, hookStyle, style } = c;
 
   // FREESTYLE MODE — hard structural override: no hook, no chorus, just bars.
@@ -132,7 +130,6 @@ function _rapLabStage4(c) {
   // Defensive filter: leading-underscore keys are reserved for internal meta-entries
   const _safeHookStyle = (hookStyle && !String(hookStyle).startsWith('_')) ? hookStyle : null;
   const hookNote = freestyleMode ? '' : (_safeHookStyle && HOOK_STYLE_NOTES[_safeHookStyle] || '');
-  const brackets = GENRE_SUNO_BRACKETS.hiphop;
   const rapSubSunoTag = SUBSTYLE_SUNO[style.label] || null;
   const rapSubSunoLock = rapSubSunoTag ? `\n\n⚠️ PRODUCTION LOCK — ${style.label}: SONG PROMPT MUST contain: "${rapSubSunoTag}" — do NOT use generic trap production tags.` : '';
   const rapAdlibs = RAP_STYLE_ADLIBS[style.label] || null;
@@ -148,7 +145,7 @@ function _rapLabStage4(c) {
   return { structStr, hookNote, rapSubSunoTag, rapSubSunoLock, rapAdlibLock };
 }
 
-function _rapLabStage5(c) {
+function _rapLabRuleLocks(c) {
   const { breakRule, style, barSwitch, freestyleMode } = c;
   // Break One Rule for Rap Lab (uses hip-hop outliers)
   let breakRuleLock = '';
@@ -179,7 +176,7 @@ function _rapLabStage5(c) {
   return { breakRuleLock, barSwitchLock, freestyleLock };
 }
 
-function _rapLabStage6(c) {
+function _rapLabModeLocksAndSystem(c) {
   const { freestyleMode, offTheTopMode, producerTemplate, viralMode, sampleHookMode, style } = c;
 
   // Wave 4d — off-the-top improvisation overlay (only when freestyleMode AND
@@ -210,14 +207,14 @@ RAP LAB ACTIVE: You are operating in precision rap construction mode. Every dime
   return { offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, system, _rapStaging, rapOpeningNote };
 }
 
-function _rapLabStage7(c) {
+function _rapLabStagingNotes(c) {
   const { _rapStaging } = c;
   const rapSettingNote = _rapStaging.settingNote;
   const rapContinuityNote = buildContinuityNote();
   return { rapSettingNote, rapContinuityNote };
 }
 
-function _rapLabText8_1({ params, style, topic, mood, vocal, structStr, structure, quality, dims, hookNote, rapSubSunoLock, rapAdlibLock, rapDimensions, freestyleLock, offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, barSwitchLock, breakRuleLock, featuredGuest, freestyleMode, rapOpeningNote, rapSettingNote, rapContinuityNote }) {
+function _rapLabBriefText({ params, style, topic, mood, vocal, structStr, structure, quality, dims, hookNote, rapSubSunoLock, rapAdlibLock, rapDimensions, freestyleLock, offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, barSwitchLock, breakRuleLock, featuredGuest, freestyleMode, rapOpeningNote, rapSettingNote, rapContinuityNote }) {
   return `${_coachRewriteNote(params.coachInstruction, params.originalLyrics)}Write a complete, production-ready Rap / Hip-Hop song in the ${style.label} style at the highest possible level of craft.
 
 Style: ${style.label} (${style.era})
@@ -256,7 +253,7 @@ ${freestyleMode
 `;
 }
 
-function _rapLabText8_2({ length, mood, style, params, topic, rapStyle, rapDimensions, punchlineCraft }) {
+function _rapLabCraftText({ length, mood, style, params, topic, rapStyle, rapDimensions, punchlineCraft }) {
   return `
 SONGWRITING RULES:
 - Every bar must earn its space — no filler lines
@@ -294,7 +291,7 @@ SONG PROMPT:
 `;
 }
 
-function _rapLabText8_3({ rapSubSunoTag, style, dims, backendId, mood, params, topic }) {
+function _rapLabCloseText({ rapSubSunoTag, style, dims, backendId, mood, params, topic }) {
   return `⚠️ SUNO COMPLIANCE — MANDATORY: ZERO artist names, rapper names, or "[Name] style" references anywhere in the SONG PROMPT. Suno rejects prompts naming artists. If the PRODUCTION LOCK above contains any artist names (e.g. "E-40", "Jay-Z", "Kendrick Lamar"), STRIP THEM and replace with region/era/technique descriptors. Also: never write bare "live" for real instruments (Suno hears a LIVE AUDIENCE + arena reverb) — use "real/organic/acoustic/session" (e.g. real drums); reserve "crowd/live audience/crowd chant" for intentional crowd sound.
   BAD: "E-40 Mac Dre vocabulary, Keak da Sneak energy"
   GOOD: "Bay Area hyphy slang, Oakland scraper-bass vocabulary, hella-energy ad-libs"
@@ -335,23 +332,23 @@ DIRECTOR NOTES:
 }))}${buildSingerNotesInstruction('hiphop', true)}`;
 }
 
-function _rapLabStage8(c) {
+function _rapLabPromptBody(c) {
   const { params, structure, quality, rapStyle, rapDimensions, freestyleMode, length, punchlineCraft, featuredGuest, topic, mood, vocal, backendId, style, dims, structStr, hookNote, rapSubSunoTag, rapSubSunoLock, rapAdlibLock, breakRuleLock, barSwitchLock, freestyleLock, offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, rapOpeningNote, rapSettingNote, rapContinuityNote } = c;
 
-  const prompt = (_rapLabText8_1({ params, style, topic, mood, vocal, structStr, structure, quality, dims, hookNote, rapSubSunoLock, rapAdlibLock, rapDimensions, freestyleLock, offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, barSwitchLock, breakRuleLock, featuredGuest, freestyleMode, rapOpeningNote, rapSettingNote, rapContinuityNote }) + _rapLabText8_2({ length, mood, style, params, topic, rapStyle, rapDimensions, punchlineCraft }) + _rapLabText8_3({ rapSubSunoTag, style, dims, backendId, mood, params, topic }));
+  const prompt = (_rapLabBriefText({ params, style, topic, mood, vocal, structStr, structure, quality, dims, hookNote, rapSubSunoLock, rapAdlibLock, rapDimensions, freestyleLock, offTheTopLock, producerTemplateNote, viralLock, sampleHookLock, barSwitchLock, breakRuleLock, featuredGuest, freestyleMode, rapOpeningNote, rapSettingNote, rapContinuityNote }) + _rapLabCraftText({ length, mood, style, params, topic, rapStyle, rapDimensions, punchlineCraft }) + _rapLabCloseText({ rapSubSunoTag, style, dims, backendId, mood, params, topic }));
   return { prompt };
 }
 
 function buildRapLabPrompt(params) {
   const c = { params };
-  Object.assign(c, _rapLabStage1(c));
-  Object.assign(c, _rapLabStage2(c));
-  Object.assign(c, _rapLabStage3(c));
-  Object.assign(c, _rapLabStage4(c));
-  Object.assign(c, _rapLabStage5(c));
-  Object.assign(c, _rapLabStage6(c));
-  Object.assign(c, _rapLabStage7(c));
-  Object.assign(c, _rapLabStage8(c));
+  Object.assign(c, _rapLabInputs(c));
+  Object.assign(c, _rapLabStyleId(c));
+  Object.assign(c, _rapLabStyle(c));
+  Object.assign(c, _rapLabHookAndSunoLocks(c));
+  Object.assign(c, _rapLabRuleLocks(c));
+  Object.assign(c, _rapLabModeLocksAndSystem(c));
+  Object.assign(c, _rapLabStagingNotes(c));
+  Object.assign(c, _rapLabPromptBody(c));
   const { system, prompt } = c;
   return { system, prompt };
 }

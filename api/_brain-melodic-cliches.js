@@ -91,33 +91,24 @@ const _MELODIC_CLICHE_NATIVE = {
   metal: ['pentatonic hook leap'],
 };
 
-function buildMelodicClicheNote(genre, mood, { structStr, hookStyle, freestyleMode,
-  hasPreChorus, princeOctaveOrKeyMove, mode = 'auto' } = {}) {
-  // ── Hard gates → no-op ───────────────────────────────────────────────────
-  if (mode === 'off') return '';
-  if (freestyleMode) return '';
-  const sStr = String(structStr || '');
-  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';
-
-  const norm = _normalizeGenreKey(genre);
-  const hs = String(hookStyle || '');
+// The eligible melodic-cliche records for this genre / hook / mode, after the
+// Prince carve-out and the soft mood filter. [] = the note does not fire.
+function _melodicClicheCandidates(norm, hs, mode, princeOctaveOrKeyMove, mood) {
   const hiphopSungHook = norm === 'hiphop' && /Smooth Sung|Half-Sung|Melodic Auto-Tune|Octave Jump|Title Drop/i.test(hs);
-
-  // Build the candidate pool of records whose genre list includes this genre.
   let candidates = Object.values(MELODIC_CLICHE_BANK).filter(r => r.genres.includes(norm));
 
   if (mode === 'auto') {
     // hiphop: only on a sung hook, and only hook/outro-placed moves (chant / answer).
     if (norm === 'hiphop') {
-      if (!hiphopSungHook) return '';
+      if (!hiphopSungHook) return [];
       candidates = candidates.filter(r => r.sections.includes('hook') || r.sections.includes('outro'));
     } else if (PRINCE_MOTIF_GENRES.has(norm)) {
       // motif genres prize invention — restrict to the genre's NATIVE move(s) only.
       const native = _MELODIC_CLICHE_NATIVE[norm] || [];
       candidates = candidates.filter(r => native.includes(r.name) || native.includes(Object.keys(MELODIC_CLICHE_BANK).find(k => MELODIC_CLICHE_BANK[k] === r)));
-      if (!candidates.length) return '';
+      if (!candidates.length) return [];
     } else if (!MELODIC_CLICHE_GENRES.has(norm)) {
-      return '';
+      return [];
     }
   } else if (mode === 'on') {
     // forced past the genre gate, but still no records → no-op
@@ -125,12 +116,12 @@ function buildMelodicClicheNote(genre, mood, { structStr, hookStyle, freestyleMo
       candidates = candidates.filter(r => r.sections.includes('hook') || r.sections.includes('outro'));
     }
   }
-  if (!candidates.length) return '';
+  if (!candidates.length) return [];
 
   // Drop a suspended/lift record that would collide with a Prince octave/key carve-out.
   if (princeOctaveOrKeyMove) {
     candidates = candidates.filter(r => r.name !== 'suspended-then-resolve' && !/Picardy/i.test(r.name));
-    if (!candidates.length) return '';
+    if (!candidates.length) return [];
   }
 
   // Optional mood filter is soft — only narrows when it leaves ≥1 record.
@@ -140,13 +131,21 @@ function buildMelodicClicheNote(genre, mood, { structStr, hookStyle, freestyleMo
     if (moodFiltered.length) candidates = moodFiltered;
   }
 
-  // Fisher-Yates sample 1–2 records (mirror the metaphor-palette loop).
+  return candidates;
+}
+
+// Fisher-Yates sample of 1–2 records (mirrors the metaphor-palette loop).
+function _sampleTwoCliches(candidates) {
   const pool = candidates.slice();
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
   const sampled = pool.slice(0, Math.min(2, pool.length));
+  return sampled;
+}
+
+function _melodicClicheText(sampled, hasPreChorus) {
   const surfacedPreChorus = sampled.some(r => r.sections.includes('pre-chorus'));
 
   const lines = sampled.map(function (r) {
@@ -164,6 +163,19 @@ function buildMelodicClicheNote(genre, mood, { structStr, hookStyle, freestyleMo
     '\n\nDISCIPLINE: These are touchstones, not a checklist. Pick the move whose FEELING matches the song\'s emotion, place it where it belongs, and let the rest of the topline breathe around it. A cliche works because it\'s familiar — earn it once, in the right spot, then move on.' +
     preChorusClause;
 }
+
+function buildMelodicClicheNote(genre, mood, { structStr, hookStyle, freestyleMode,
+  hasPreChorus, princeOctaveOrKeyMove, mode = 'auto' } = {}) {
+  // ── Hard gates → no-op ───────────────────────────────────
+  if (mode === 'off') return '';
+  if (freestyleMode) return '';
+  const sStr = String(structStr || '');
+  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';
+  const candidates = _melodicClicheCandidates(_normalizeGenreKey(genre), String(hookStyle || ''), mode, princeOctaveOrKeyMove, mood);
+  if (!candidates.length) return '';
+  return _melodicClicheText(_sampleTwoCliches(candidates), hasPreChorus);
+}
+
 
 // ============ SPEED GEARS SYSTEM ============
 // Cadence modulation as a cross-genre storytelling device. Speed is a lever

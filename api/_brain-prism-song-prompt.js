@@ -8,7 +8,7 @@ const { buildCraftNotes } = require('./_brain-craft-notes');
 // Map a CONCEPT BRIEF → buildSongPrompt. Folds the four dials into existing
 // params (topic / seedLine / dualPerspective / structure / blend) — no new
 // buildSongPrompt param required. extra: { mood?, vocal?, lyricTier?, length?, plan?, isAdmin? }.
-function _prismSongStage1(c) {
+function _prismSongInputs(c) {
   const { brief, extra } = c;
   const g = (brief && brief.genre) || {};
   const fp = (brief && brief.flip && brief.flip.generatorParams) || {};
@@ -33,7 +33,7 @@ function _prismSongStage1(c) {
   return { g, fp, seedLine, mood, vocal, modelTopic, displayGenreLabel };
 }
 
-function _prismSongStage2(c) {
+function _prismSongBuild(c) {
   const { extra, g, fp, seedLine, mood, vocal, modelTopic } = c;
   const built = buildSongPrompt({
     genre: g.primary || 'pop',
@@ -50,7 +50,7 @@ function _prismSongStage2(c) {
   return { built };
 }
 
-function _prismSongStage3(c) {
+function _prismSongFinish(c) {
   const { brief, g, mood, vocal, displayGenreLabel, built, extra } = c;
   // Surface the brief + the lucky-style meta keys the client reveal UI expects.
   built.meta = Object.assign({}, built.meta, {
@@ -79,9 +79,9 @@ function _prismSongStage3(c) {
 function buildPrismSongPrompt(brief, extra) {
   extra = extra || {};
   const c = { brief, extra };
-  Object.assign(c, _prismSongStage1(c));
-  Object.assign(c, _prismSongStage2(c));
-  _prismSongStage3(c);
+  Object.assign(c, _prismSongInputs(c));
+  Object.assign(c, _prismSongBuild(c));
+  _prismSongFinish(c);
   const { built } = c;
   return built;
 }

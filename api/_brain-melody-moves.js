@@ -8,7 +8,7 @@ const { ANTI_DROP_GENRES, ANTI_DROP_KILL_MOOD_RE, ANTI_DROP_MOOD_RE, CHORUS_INTR
 // param shape + Set + 3-state gate. Rides next to productionNote (arrangement),
 // NOT the lyric/syllable rules. Returns '' when hard-gated / probability-gated.
 // ════════════════════════════════════════════════════════════════════════════
-function _antiDropStage1(c) {
+function _antiDropTargets(c) {
   const { genre, princeActive, mode } = c;
   // mode === 'on' forces past genre/mood/probability (still respects structural gate).
 
@@ -61,7 +61,7 @@ function buildAntiDropNote({ genre, substyle, mood, structStr, hookStyle,
     if (Math.random() > 0.5) return '';
   }
   const c = { genre, substyle, mood, structStr, hookStyle, princeActive, freestyleMode, mode };
-  Object.assign(c, _antiDropStage1(c));
+  Object.assign(c, _antiDropTargets(c));
   const { stripTargets, keepTargets, princeClause, choiceNote } = c;
   return `\n\n🎚️ ANTI-DROP — STRIPPED CHORUS (arrangement, not melody): Build the PRE-CHORUS to maximum tension — stack layers, rise the synths/strings, tighten the rhythm, end on an unresolved lift as if a huge chorus is coming. Then at the CHORUS DOWNBEAT, do the OPPOSITE of a wall-of-sound drop: STRIP the arrangement. Cut the ${stripTargets} and leave only ${keepTargets}. The hook sits in the hole — negative space IS the payoff, the silence around the vocal is the hook's spotlight. This INVERTS the usual 'chorus is bigger/fuller' reflex: here the chorus is EMPTIER than the build that led to it, and the emptiness lands harder than a crescendo would.
 MELODY UNCHANGED: this is an ARRANGEMENT move only. The hook melody, syllable target, and contour stay exactly as written — do NOT rewrite the tune, do NOT drop a word.${princeClause}
@@ -80,7 +80,7 @@ The ARRANGEMENT BLUEPRINT must spell this out section-by-section: pre-chorus = a
 // forced INSTRUMENTAL and stated AFTER the drum bars (graceful coexistence,
 // never two intro identities). Defers melodic unity to the Prince Method.
 // ════════════════════════════════════════════════════════════════════════════
-function _chorusIntroStage1(c) {
+function _chorusIntroClauses(c) {
   const { genre, drumLedIntro, subHit, antiDropActive, princeActive } = c;
   // mode === 'on' forces past the genre/substyle gate (still respects off/freestyle/no-chorus).
 
@@ -123,7 +123,7 @@ function buildChorusIntroNote({ genre, structStr, substyle, freestyleMode,
     if (!CHORUS_INTRO_GENRES.has(genre) && !subHit) return '';
   }
   const c = { genre, structStr, substyle, freestyleMode, drumLedIntro, antiDropActive, princeActive, mode, subHit };
-  Object.assign(c, _chorusIntroStage1(c));
+  Object.assign(c, _chorusIntroClauses(c));
   const { introBars, teaserMode, teaserModeDetail, antiDropClause, unityClause } = c;
   return `\n\n🎟️ CHORUS-IN-INTRO — TEASER OPEN (hook-forward intro):
 Open the song by PLAYING THE CHORUS'S BEST PART FIRST so the listener hears the catchiest moment inside the first 7 seconds — then pull it away and make them wait for the full payoff.
@@ -230,20 +230,22 @@ const INTERVAL_MOOD_MAP = [
   { re: /anger|rage|furious|defiant|fierce|aggress|\bwar\b/i,       targets: ['P4', 'TT'] },
 ];
 
+function _pushUnique(list, keys) {
+  for (const k of keys) if (!list.includes(k)) list.push(k);
+}
+
 function _intervalMoodTargets(mood) {
   const m = String(mood || '');
   const out = [];
   for (const row of INTERVAL_MOOD_MAP) {
-    if (row.re.test(m)) {
-      for (const k of row.targets) if (!out.includes(k)) out.push(k);
-    }
+    if (row.re.test(m)) _pushUnique(out, row.targets);
     if (out.length >= 2) break;
   }
   if (out.length === 0) return ['M6', 'P5']; // King home base: HOPE + RESOLUTION
   return out.slice(0, 2);
 }
 
-function _intervalStage1(c) {
+function _intervalMoodClauses(c) {
   const { mood, sStr, hs, arc } = c;
 
   // ── Surface the 1-2 target emotions+intervals for THIS song's mood ───────
@@ -272,7 +274,7 @@ function _intervalStage1(c) {
   return { moodLine, preChorusClause, octaveCarveout, arcActive };
 }
 
-function _intervalStage2(c) {
+function _intervalComposition(c) {
   const { princeActive, arcActive } = c;
   const compositionClause = (princeActive || arcActive)
     ? `\nWORKS WITH: ${arcActive ? 'the EMOTIONAL ARC (it already says WHERE each feeling peaks — this rule only decides WHICH interval carries it there)' : ''}${(arcActive && princeActive) ? '; ' : ''}${princeActive ? 'the unified verse=chorus melody (keep that twinned contour — these intervals live AT its peaks, they do not rewrite the tune)' : ''}.`
@@ -299,8 +301,8 @@ function buildIntervalMapNote({ genre, mood, structure, structStr, arc,
   // Even forced: a bare rap with no sung hook has no topline to direct.
   if (genre === 'hiphop' && !hiphopSungHook) return '';
   const c = { genre, mood, structure, structStr, arc, princeActive, hookStyle, freestyleMode, mode, sStr, hs };
-  Object.assign(c, _intervalStage1(c));
-  Object.assign(c, _intervalStage2(c));
+  Object.assign(c, _intervalMoodClauses(c));
+  Object.assign(c, _intervalComposition(c));
   const { moodLine, preChorusClause, octaveCarveout, compositionClause } = c;
   return `\n\n🎹 CAROLE KING INTERVAL-EMOTION MAP — melodic direction:
 This engine emits LYRICS + a PROMPT (no notes) — so direct the TOPLINE's melodic LEAPS, not just words. Use Carole King's method: MAP THE EMOTION AT EACH SECTION FIRST, then LEAP THE MATCHING INTERVAL to deliver it. The interval IS the feeling, made audible.

@@ -7,23 +7,24 @@ const { EMOTIONAL_ARCS } = require('./_brain-genre-gates');
 // Weighted archetype picker:
 // 70% → one of the genre's preferred list (slight bias toward first = most canonical)
 // 30% → fully random from entire pool (surprise / rule-break)
+// Weighted pick toward earlier preferred names: index 0 gets weight 4, index 1 → 3, etc.
+function _pickPreferredArchetype(fullPool, preferredNames) {
+  const weights = preferredNames.map((_, i) => Math.max(4 - i, 1));
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < preferredNames.length; i++) {
+    r -= weights[i];
+    if (r > 0) continue;
+    const found = fullPool.find(a => a.name === preferredNames[i]);
+    if (found) return found;
+  }
+  return pickRandom(fullPool.filter(a => preferredNames.includes(a.name)) || fullPool);
+}
+
 function pickWeightedArchetype(fullPool, preferredNames) {
   if (!preferredNames || !preferredNames.length) return pickRandom(fullPool);
   const usePref = Math.random() < 0.70;
-  if (usePref) {
-    // Weight toward earlier items: index 0 gets weight 4, index 1 → 3, etc.
-    const weights = preferredNames.map((_, i) => Math.max(4 - i, 1));
-    const total = weights.reduce((a, b) => a + b, 0);
-    let r = Math.random() * total;
-    for (let i = 0; i < preferredNames.length; i++) {
-      r -= weights[i];
-      if (r <= 0) {
-        const found = fullPool.find(a => a.name === preferredNames[i]);
-        if (found) return found;
-      }
-    }
-    return pickRandom(fullPool.filter(a => preferredNames.includes(a.name)) || fullPool);
-  }
+  if (usePref) return _pickPreferredArchetype(fullPool, preferredNames);
   return pickRandom(fullPool);
 }
 

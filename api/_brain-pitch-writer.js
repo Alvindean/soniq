@@ -9,6 +9,22 @@ const { buildPrismConcept } = require('./_brain-prism-phrases');
 // line, one-line story, angle, why); parsePitches validates it; pitchToWrite
 // maps a pitch onto Write Song params. Server: handlers/ideas.js.
 // ═══════════════════════════════════════════════════════════════════════════
+// True when this brief repeats a genre or subject already in the set (unless locked).
+function _repeatsBrief(ctx, b, liveSubject, sparkTurn, guard) {
+  const { count, locks, usedGenres, usedSubjects } = ctx;
+  const gk = b.genre.primary + '|' + (b.genre.secondary || '');
+  const sk = b.subject.surface.toLowerCase();
+  if (count > 1 && !locks.g1 && usedGenres.has(gk) && guard < count * 6) return true;
+  if (count > 1 && !locks.subject && !liveSubject && !sparkTurn && usedSubjects.has(sk) && guard < count * 6) return true;
+  return false;
+}
+
+// Where the brief's subject came from, for the "Live" badge: live / spark / seed.
+function _briefSource(pool, sk, spark, b) {
+  const live = pool.find(p => p && typeof p === 'object' && String(p.surface || '').toLowerCase() === sk && p.source === 'live');
+  return live ? 'live' : (spark && sk === spark.toLowerCase() ? 'spark' : (b.subject.source || 'seed'));
+}
+
 function buildIdeaBriefs(opts) {
   opts = opts || {};
   const count = Math.max(1, Math.min(parseInt(opts.count, 10) || 5, 6));
@@ -24,9 +40,10 @@ function buildIdeaBriefs(opts) {
   let guard = 0;
   while (briefs.length < count && guard++ < count * 8) {
     const liveSubject = liveList.length ? liveList[briefs.length % liveList.length].surface : undefined;
+    const sparkTurn = spark && briefs.length < Math.ceil(count / 2);
     const b = buildPrismConcept({
       g1: locks.g1, g2: locks.g2,
-      subject: locks.subject || liveSubject || (spark && briefs.length < Math.ceil(count / 2) ? spark : undefined),
+      subject: locks.subject || liveSubject || (sparkTurn ? spark : undefined),
       metaphor: locks.metaphor,
       subjectPool: pool,
       phraseMode: locks.phrase ? true : 'auto',
@@ -38,12 +55,9 @@ function buildIdeaBriefs(opts) {
     const gk = b.genre.primary + '|' + (b.genre.secondary || '');
     const sk = b.subject.surface.toLowerCase();
     // Distinct genres AND subjects across the set, unless the caller locked them.
-    if (count > 1 && !locks.g1 && usedGenres.has(gk) && guard < count * 6) continue;
-    if (count > 1 && !locks.subject && !liveSubject && !(spark && briefs.length < Math.ceil(count / 2)) && usedSubjects.has(sk) && guard < count * 6) continue;
+    if (_repeatsBrief({ count, locks, usedGenres, usedSubjects }, b, liveSubject, sparkTurn, guard)) continue;
     usedGenres.add(gk); usedSubjects.add(sk);
-    // If a spark came from the live pool, carry its source for the "Live" badge.
-    const live = pool.find(p => p && typeof p === 'object' && String(p.surface || '').toLowerCase() === sk && p.source === 'live');
-    b.source = live ? 'live' : (spark && sk === spark.toLowerCase() ? 'spark' : (b.subject.source || 'seed'));
+    b.source = _briefSource(pool, sk, spark, b);
     briefs.push(b);
   }
   return briefs;

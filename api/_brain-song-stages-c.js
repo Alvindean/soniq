@@ -10,11 +10,11 @@ const { buildEmotionalVelocityNote, buildRegionNote } = require('./_brain-veloci
 const { buildTopTierNote } = require('./_brain-hit-references');
 const { buildAdlibNote, buildVocalStackNote } = require('./_brain-adlib-notes');
 const { buildVocalDescriptorNote, selectVocalDescriptors } = require('./_vocal-descriptors');
-const { buildLoopAnchorNote, selectAnchorTransform } = require('./_loop_anchor');
+const { buildLoopAnchorNote } = require('./_loop_anchor');
 const { buildSurpriseNote, selectSurpriseMoves } = require('./_surprise-engine');
 const { buildSingerNotesInstruction } = require('./_brain-intelligence-breath');
 
-function _songStage19(c) {
+function _songPopDropAndAvoids(c) {
   const { params, genre, substyle, freestyleMode, popDrop, structStr, resolvedHookStyle, _poa, _princeActive, _antiDropActive, _melodicBassActive, _clicheActive, dualPerspective, avoidPatterns, avoidHookPatterns, avoidPhrases } = c;
 
   // ── Pop Drop (Wave 5r) — instrumental lead-melody post-chorus. STRUCTURE/
@@ -45,7 +45,7 @@ function _songStage19(c) {
   return { popDropNote, dualPerspNote, avoidNote, avoidHookNote, avoidPhrasesNote };
 }
 
-function _songStage20(c) {
+function _songPlatformAndSpecificity(c) {
   const { platform } = c;
 
 // ── SUNO STYLE-PROMPT LAYER SPEC ───────────────────────────────────────
@@ -75,7 +75,7 @@ function _songStage20(c) {
   return { platformNote, _sunoSpec, specificityNote };
 }
 
-function _songStage21(c) {
+function _songLyricCraftNotes(c) {
   const { genre, substyle, blend, topic, mood, structure, params, era, platinum } = c;
 
   const lyricCraftNote = buildLyricCraftNote(genre, mood, topic, substyle, blend && blend.genre2 ? String(blend.genre2).toLowerCase() : '');
@@ -97,7 +97,7 @@ function _songStage21(c) {
   return { lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, platinumNote, adlibNote, vocalStackNote };
 }
 
-function _songStage22(c) {
+function _songVocalAndLoopAnchor(c) {
   const { params, genre, substyle, topic, mood } = c;
   // Lever #7 — vocal character descriptors (texture / character / performance / accent / era / postural / processing).
   // Picks the WHO of the voice and locks it into the Suno style prompt prefix + negative tag block.
@@ -120,13 +120,10 @@ function _songStage22(c) {
   const loopAnchorNote = _loopAnchorActive
     ? buildLoopAnchorNote({ phrase: params.loopAnchor.phrase, genre, substyle, mood })
     : '';
-  const _loopAnchorTransform = _loopAnchorActive
-    ? selectAnchorTransform({ genre, substyle, mood })
-    : null;
   return { vocalDescriptorNote, loopAnchorNote };
 }
 
-function _songStage23(c) {
+function _songSurpriseNote(c) {
   const { params, genre, topic, mood } = c;
   // Lever #8 — surprise engine. Picks 1-4 human-attractor moves (drops, builds,
   // pauses, phone-call interjections, off-mic chatter, found-sound samples,
@@ -144,7 +141,7 @@ function _songStage23(c) {
   return { surpriseNote };
 }
 
-function _briefTailText1({ platform, vocalStackNote, loopAnchorNote, surpriseNote }) {
+function _briefTailIntroText({ platform, vocalStackNote, loopAnchorNote, surpriseNote }) {
   return `
 
 PLATFORM TIPS:
@@ -182,7 +179,7 @@ DIRECTOR NOTES:
 `;
 }
 
-function _briefTailText2({ genre }) {
+function _briefTailRulesText({ genre }) {
   return `COUNTERMELODY:
 DEVICE: [specific counter-melodic instrument/voice]
 WHAT IT DOES: [one sentence]
@@ -196,7 +193,7 @@ VIDEO PROMPT:
 [Write a single ready-to-paste video concept for Sora, Runway or Kling. ONE sentence: setting, visual action, camera movement, color grade, mood. Under 200 chars.]${buildSingerNotesInstruction(genre, genre==='hiphop')}`;
 }
 
-function _songStage24(c) {
+function _songBriefTail(c) {
   const { genre, platform, leanBrief, vocalStackNote, loopAnchorNote, surpriseNote } = c;
 
   // flow-song passes leanBrief:true → drop the heavy production-brief tail
@@ -205,11 +202,11 @@ function _songStage24(c) {
   // (Arrangement Blueprint, Vocal Direction, Sonic References) come BEFORE
   // this tail, so removing it lets them complete inside Flow's token budget
   // instead of being truncated. Write/Lucky leave leanBrief false → full tail.
-  const _heavyBriefTail = leanBrief ? '' : (_briefTailText1({ platform, vocalStackNote, loopAnchorNote, surpriseNote }) + _briefTailText2({ genre }));
+  const _heavyBriefTail = leanBrief ? '' : (_briefTailIntroText({ platform, vocalStackNote, loopAnchorNote, surpriseNote }) + _briefTailRulesText({ genre }));
   return { _heavyBriefTail };
 }
 
-function _songStage25(c) {
+function _songAggressionAndCoach(c) {
   const { genre, aggression, coachInstruction, originalLyrics } = c;
 
   // NOTE: describe the ENERGY, never name artists. Artist names here can bleed
@@ -229,4 +226,4 @@ function _songStage25(c) {
   return { aggressionNote, coachRewriteNote };
 }
 
-module.exports = { _songStage19, _songStage20, _songStage21, _songStage22, _songStage23, _songStage24, _songStage25 };
+module.exports = { _songPopDropAndAvoids, _songPlatformAndSpecificity, _songLyricCraftNotes, _songVocalAndLoopAnchor, _songSurpriseNote, _songBriefTail, _songAggressionAndCoach };

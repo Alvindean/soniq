@@ -1,6 +1,6 @@
 // SONIQ Brain — Feedback coach and smart lyric editor prompts. (A part of _brain.js, which exports everything.)
 const { GENRE_BIBLE } = require('./_brain-genre-bible');
-const { MUSIC_THEORY_BIBLE } = require('./_brain-vocables-theory');
+const { MUSIC_THEORY_BIBLE } = require('./_brain-music-theory');
 const { HIT_CRAFT_II_LABELS } = require('./_brain-hit-craft-core');
 const { HIT_CRAFT_LABELS, buildHitCraftLensNote, buildLyricCraftNote, checkHitCraft } = require('./_brain-hit-craft-tuning');
 const { buildCraftFirewallNote } = require('./_brain-anti-cliche');
@@ -28,7 +28,7 @@ const FEEDBACK_DIMENSIONS = {
   suno_readiness:   { label: 'Suno Readiness',   desc: 'Are section tags correct? Are any lines too long for natural delivery? Is the style prompt optimized for this genre?' }
 };
 
-function _feedbackStage1(c) {
+function _feedbackGenreContext(c) {
   const { genre } = c;
   const genreData = GENRE_BIBLE[genre] || {};
   const genreDNA = genreData.dna || 'No genre-specific rules available.';
@@ -41,7 +41,7 @@ function _feedbackStage1(c) {
   return { genreDNA, genreKeys, genreStructure, genreVocables, genreLabel, system };
 }
 
-function _feedbackText2_1({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) {
+function _feedbackRubricText({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) {
   return `You are analyzing ${genreLabel} song lyrics${topic ? ` about "${topic}"` : ''}. Use your full knowledge of this genre's rules to give expert feedback.
 
 You are Soniq's AI Feedback Coach — a world-class music producer, songwriter, and A&R consultant who has worked across every genre. You give honest, specific, actionable feedback. You do not flatter. You identify what is working, what is not, and exactly how to fix it.
@@ -79,7 +79,7 @@ After the 9 dimensions, give:
 `;
 }
 
-function _feedbackText2_2({ genre }) {
+function _feedbackScorecardText({ genre }) {
   return `- ONE PRIORITY FIX: If the writer could only fix one thing before recording this song, what is it?
 - GENRE VERDICT: Does this song belong in ${genre || 'its genre'}? What one production note would make it land harder?
 - SUNO V6 SECTION EDITS: 1-3 fixes the writer can apply to the EXISTING track with Suno v6's section edit instead of regenerating (a changed word or line, a delivery change, an instrument or energy change, a voice that drifted in a duet). Write each as one ready-to-paste line in exactly this form: "In the [Section], [change]. Leave every other section exactly as it is."
@@ -87,10 +87,10 @@ function _feedbackText2_2({ genre }) {
 FORMAT: Use the exact dimension labels above as headers. Be direct. Be specific. Name the actual lines. A songwriter should be able to act on every note you give.`;
 }
 
-function _feedbackStage2(c) {
+function _feedbackPrompt(c) {
   const { lyrics, genre, topic, genreDNA, genreKeys, genreStructure, genreVocables, genreLabel } = c;
 
-  const prompt = (_feedbackText2_1({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) + _feedbackText2_2({ genre }));
+  const prompt = (_feedbackRubricText({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) + _feedbackScorecardText({ genre }));
   return { prompt };
 }
 
@@ -99,8 +99,8 @@ function buildFeedbackPrompt(lyrics, genre, topic) {
   genre = sanitizeInput(genre || '', 50);
   topic = sanitizeInput(topic || '', 300);
   const c = { lyrics, genre, topic };
-  Object.assign(c, _feedbackStage1(c));
-  Object.assign(c, _feedbackStage2(c));
+  Object.assign(c, _feedbackGenreContext(c));
+  Object.assign(c, _feedbackPrompt(c));
   const { system, prompt } = c;
   return { prompt, system };
 }
@@ -108,7 +108,7 @@ function buildFeedbackPrompt(lyrics, genre, topic) {
 // ── Editor Prompt Builder ─────────────────────────────────────────────────────
 // Builds a context-rich edit prompt using GENRE_BIBLE DNA + full song metadata.
 // Called by stream.js action='edit' — gives the editor access to the full bible.
-function _editStage1(c) {
+function _editGenreContext(c) {
   const { p } = c;
   const genre  = p.genre  || 'pop';
   const gb     = GENRE_BIBLE[genre] || GENRE_BIBLE.pop || {};
@@ -134,7 +134,7 @@ function _editStage1(c) {
   return { genre, gb, scales, genreProgs, genreKeys, outliers };
 }
 
-function _editStage2(c) {
+function _editContextBlock(c) {
   const { p, genre } = c;
 
   // Song context block
@@ -152,7 +152,7 @@ function _editStage2(c) {
   return { ctx };
 }
 
-function _editStage3(c) {
+function _editSystem(c) {
   const { genre, gb, scales, genreProgs, genreKeys, outliers } = c;
 
   const system = `You are SONIQ's master lyric editor — a world-class songwriter, music producer, and A&R consultant.
@@ -178,7 +178,7 @@ YOUR JOB: Apply ONLY the requested edit. Honor the genre DNA above. Preserve the
   return { system };
 }
 
-function _editStage4(c) {
+function _editPrompt(c) {
   const { p, genre, ctx } = c;
 
   // Lyric craft toolkit — applies to revise/edit flow too. If the edit
@@ -205,10 +205,10 @@ ${p.lyrics}${craftNote}${speedGearsNote}${lyricTierNote}${academicNote}${edgeNot
 
 function buildEditPrompt(p) {
   const c = { p };
-  Object.assign(c, _editStage1(c));
-  Object.assign(c, _editStage2(c));
-  Object.assign(c, _editStage3(c));
-  Object.assign(c, _editStage4(c));
+  Object.assign(c, _editGenreContext(c));
+  Object.assign(c, _editContextBlock(c));
+  Object.assign(c, _editSystem(c));
+  Object.assign(c, _editPrompt(c));
   const { system, prompt } = c;
   return { prompt, system };
 }

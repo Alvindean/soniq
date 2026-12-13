@@ -1,6 +1,6 @@
 // SONIQ Brain — Sample hook, producer template, featured guest and shared Rap Lab notes. (A part of _brain.js, which exports everything.)
 const { GENRE_BIBLE } = require('./_brain-genre-bible');
-const { MUSIC_THEORY_BIBLE } = require('./_brain-vocables-theory');
+const { MUSIC_THEORY_BIBLE } = require('./_brain-music-theory');
 const { GENRE_LABELS } = require('./_brain-fusion-labels');
 const { sanitizeInput } = require('./_brain-brackets-utils');
 const { SYLLABLE_DENSITY_RULES, _avoidHookNote, _dualPerspNote, _emotionalArcNote, _eraNotes, _invertCounterNote, _platformNote, _rhythmFeelNote, _seedLineNote, _syllableCapNote } = require('./_brain-song-helpers');
@@ -120,25 +120,35 @@ The beat MUST feel like this exact sonic-DNA — every drum, instrumentation, an
 // and optionally a different genre/style. The Eminem×Dido / Jay-Z×Alicia Keys /
 // Nate Dogg-hook architecture, generalised to any section + any style. Distinct
 // from graft (which only tints a section's genre DNA in the SAME lead voice).
-function buildFeaturedGuestNote(featuredGuest) {
-  if (!featuredGuest || !featuredGuest.on) return '';
-  const secRaw = String(featuredGuest.section || 'Hook');
+// Which section the guest takes: { sec, secLabel, secTag }.
+function _guestSection(section) {
+  const secRaw = String(section || 'Hook');
   const sec = /bridge/i.test(secRaw) ? 'bridge' : /verse/i.test(secRaw) ? 'verse' : 'chorus';
   const secLabel = sec === 'chorus' ? 'hook/chorus' : sec;
   const secTag = sec === 'chorus' ? 'Chorus' : sec === 'bridge' ? 'Bridge' : 'Verse';
+  return { sec, secLabel, secTag };
+}
+
+// The guest's style as a GENRE_BIBLE key when it names one: { styleKey, styleLabel }.
+function _guestStyle(style) {
+  const styleRaw = String(style || '').trim().slice(0, 60);
+  let styleKey = '';
+  if (styleRaw) {
+    const lc = styleRaw.toLowerCase();
+    styleKey = Object.keys(GENRE_BIBLE).find(k => k.toLowerCase() === lc || String(GENRE_LABELS[k] || '').toLowerCase() === lc) || '';
+  }
+  const styleLabel = styleKey ? (GENRE_LABELS[styleKey] || styleKey) : styleRaw;
+  return { styleKey, styleLabel };
+}
+
+function buildFeaturedGuestNote(featuredGuest) {
+  if (!featuredGuest || !featuredGuest.on) return '';
+  const { secLabel, secTag } = _guestSection(featuredGuest.section);
   const delivery = /rap/i.test(featuredGuest.delivery) ? 'rapped' : 'sung';
   const oppDelivery = delivery === 'sung' ? 'rapped/spoken' : 'sung';
   const vRaw = String(featuredGuest.voice || '').toLowerCase();
   const voice = vRaw === 'male' ? 'male' : vRaw === 'female' ? 'female' : '';
-  const styleRaw = String(featuredGuest.style || '').trim().slice(0, 60);
-  let styleKey = '';
-  if (styleRaw) {
-    const lc = styleRaw.toLowerCase();
-    for (const k of Object.keys(GENRE_BIBLE)) {
-      if (k.toLowerCase() === lc || String(GENRE_LABELS[k] || '').toLowerCase() === lc) { styleKey = k; break; }
-    }
-  }
-  const styleLabel = styleKey ? (GENRE_LABELS[styleKey] || styleKey) : styleRaw;
+  const { styleKey, styleLabel } = _guestStyle(featuredGuest.style);
   const dnaLine = (styleKey && GENRE_BIBLE[styleKey] && GENRE_BIBLE[styleKey].dna)
     ? `\nThat section carries ${styleLabel} DNA: ${GENRE_BIBLE[styleKey].dna}`
     : (styleLabel ? `\nPerform that section in a ${styleLabel} style.` : '');
@@ -162,11 +172,7 @@ function _rapLabSharedSettingsNote(params, style) {
   const parts = [];
   if (p.era && p.era !== 'current') parts.push(_eraNotes(p.era, p.eraUndertone).eraVocNote);
   if (p.eraUndertone) parts.push(_eraNotes(p.era || 'current', p.eraUndertone).eraUndertoneNote);
-  const modeDef = p.mode && p.mode !== 'auto' ? MUSIC_THEORY_BIBLE.modes[p.mode] : null;
-  const tl = p.theoryLevel && p.theoryLevel !== 'standard' ? MUSIC_THEORY_BIBLE.theoryLevels[p.theoryLevel] : null;
-  if (modeDef || tl) {
-    parts.push(`\n\nHARMONY FOR THE BEAT:${modeDef ? `\n- Mode: ${modeDef.name} — ${modeDef.feel}` : ''}${tl ? `\n- Harmony level: ${tl.label} — ${tl.desc}` : ''}\nReflect it in the CHORD PROGRESSION / THEORY ANALYSIS and the sample or melody choice.`);
-  }
+  parts.push(_rapLabHarmonyNote(p));
   parts.push(_seedLineNote(p.seedLine ? sanitizeInput(p.seedLine, 120) : ''));
   if (Number(p.syllableCap) > 0) parts.push(`\n\nSYLLABLE CAP:${_syllableCapNote(Number(p.syllableCap))}`);
   parts.push(_dualPerspNote(p.dualPerspective));
@@ -174,16 +180,30 @@ function _rapLabSharedSettingsNote(params, style) {
   parts.push(_invertCounterNote('hiphop', (style && style.label) || 'Rap / Hip-Hop', p.invertCounter));
   parts.push(_avoidHookNote(p.avoidHookPatterns));
   if (p.platform && p.platform !== 'suno') parts.push('\n\n' + _platformNote(p.platform));
+  parts.push(_rapLabRhythmNote(p));
+  return parts.filter(Boolean).join('');
+}
+
+// Mode / harmony-level picks for the beat ('' when neither was picked).
+function _rapLabHarmonyNote(p) {
+  const modeDef = p.mode && p.mode !== 'auto' ? MUSIC_THEORY_BIBLE.modes[p.mode] : null;
+  const tl = p.theoryLevel && p.theoryLevel !== 'standard' ? MUSIC_THEORY_BIBLE.theoryLevels[p.theoryLevel] : null;
+  if (modeDef || tl) {
+    return (`\n\nHARMONY FOR THE BEAT:${modeDef ? `\n- Mode: ${modeDef.name} — ${modeDef.feel}` : ''}${tl ? `\n- Harmony level: ${tl.label} — ${tl.desc}` : ''}\nReflect it in the CHORD PROGRESSION / THEORY ANALYSIS and the sample or melody choice.`);
+  }
+  return '';
+}
+
+// Swing / syllable / southpaw rhythm feel; Rap Lab DENSITY owns syllable counts unless one was picked.
+function _rapLabRhythmNote(p) {
   // An explicit Write-screen Syllable pick sets the per-bar syllable COUNT;
   // the Rap Lab DENSITY dimension still shapes how tightly rhymes are packed.
   const explicitSyl = p.syllableDensity && p.syllableDensity !== 'auto' && SYLLABLE_DENSITY_RULES[p.syllableDensity];
   const rhythm = _rhythmFeelNote('hiphop', p.swing, explicitSyl ? p.syllableDensity : '', p.southpaw);
-  if (rhythm) {
-    parts.push(rhythm + (explicitSyl
+  if (!rhythm) return '';
+  return (rhythm + (explicitSyl
       ? '\n(This syllable count was chosen explicitly and sets the per-bar syllable range. The Rap Lab DENSITY dimension above still shapes how tightly the rhymes and internal echoes are packed inside that range.)'
       : '\n(The Rap Lab DENSITY dimension above owns syllable counts; use the rhythm note for feel and pocket.)'));
-  }
-  return parts.filter(Boolean).join('');
 }
 
 module.exports = { SAMPLE_HOOK_DIRECTIVE, buildProducerTemplateNote, buildFeaturedGuestNote, _rapLabSharedSettingsNote };

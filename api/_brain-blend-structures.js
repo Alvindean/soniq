@@ -132,7 +132,7 @@ const BLEND_STYLE_BIBLE = {
 //   1. Genre-only blend (no writing style): describe genre fusion
 //   2. Style-only blend: inject BLEND_STYLE_BIBLE entry
 //   3. Both: layered overlay with explicit primary/secondary ratios
-function _blendNoteStage1(c) {
+function _blendRatioBlocks(c) {
   const { blend } = c;
   const ratio = Math.max(10, Math.min(90, parseInt(blend.ratio || 70, 10)));
   const secondaryPct = 100 - ratio;
@@ -140,14 +140,14 @@ function _blendNoteStage1(c) {
   return { ratio, secondaryPct, blocks };
 }
 
-function _blendNoteText2_1({ g2Label, secondaryPct, fd, ratio, structClaim }) {
+function _blendNoteBodyText({ g2Label, secondaryPct, fd, ratio, structClaim }) {
   return `SECONDARY GENRE: ${g2Label} (${secondaryPct}% influence)${fd && fd.name ? ' — ' + fd.name : ''}
 - Borrow ${g2Label}'s rhythmic feel, instrument palette, and production texture${fd && fd.tip ? '\n- FUSION PLAYBOOK: ' + fd.tip : ''}${fd && fd.artists ? '\n- Lineage (study the SOUND, never name an artist in the lyrics): ' + fd.artists : ''}
 - The primary (${ratio}%) owns section ORDER, COUNT and the hook; ${g2Label} OWNS one construction moment: ${structClaim}
 - Where the two conflict (e.g. tempo) the primary wins; where they layer (instrumentation, vocal delivery, that one section) let ${g2Label} genuinely take over — the seam must be AUDIBLE, not buried`;
 }
 
-function _blendNoteStage2(c) {
+function _blendNoteDirectives(c) {
   const { primaryGenre, blend, graft, ratio, secondaryPct, blocks } = c;
 
   if (blend.genre2) {
@@ -181,12 +181,12 @@ function _blendNoteStage2(c) {
       /latin|reggae|afro|amapiano|dancehall/.test(g2)? 'a percussion-break / instrumental-groove section' :
       /country|folk/.test(g2)                      ? 'an acoustic, storyteller bridge' :
                                                      'one signature instrumental or arrangement moment';
-    blocks.push((_blendNoteText2_1({ g2Label, secondaryPct, fd, ratio, structClaim })));
+    blocks.push((_blendNoteBodyText({ g2Label, secondaryPct, fd, ratio, structClaim })));
   }
   return {};
 }
 
-function _blendNoteStage3(c) {
+function _blendNoteClose(c) {
   const { blend, secondaryPct, blocks } = c;
 
   if (blend.style2) {
@@ -213,9 +213,9 @@ INTEGRATION: ${bible.integration}`);
 function buildBlendNote(primaryGenre, blend, graft) {
   if (!blend || (!blend.genre2 && !blend.style2)) return '';
   const c = { primaryGenre, blend, graft };
-  Object.assign(c, _blendNoteStage1(c));
-  _blendNoteStage2(c);
-  _blendNoteStage3(c);
+  Object.assign(c, _blendRatioBlocks(c));
+  _blendNoteDirectives(c);
+  _blendNoteClose(c);
   const { ratio, secondaryPct, blocks } = c;
   return `\n\n🎨 SECONDARY STYLE BLEND — primary ${ratio}% / secondary ${secondaryPct}%:\n\n${blocks.join('\n\n')}\n\nThe ratio is approximate: the primary genre anchors section order, length and the hook; the secondary genre claims its ONE construction moment plus vocal/texture/production color — so the fusion is heard in the song's build, not just implied in the words.`;
 }
