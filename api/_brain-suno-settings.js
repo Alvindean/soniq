@@ -191,11 +191,17 @@ const _BLEND_EXCLUDE_CLASH = {
   hiphop: /trap|808|rap|hip-?hop|drill/i, rnb: /r&b|melisma|auto-?tune/i, latin: /latin|reggaeton|dembow/i, reggaeton: /reggaeton|dembow|latin/i,
   reggae: /reggae|dub/i, afrobeats: /afro/i, kpop: /k-?pop/i, pop: /pop/i,
 };
-function buildSunoSettings({ genre, substyle, mood, structure, rapStyle, userLearning, aggression, lyricTier, userExcludes, length, hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest }) {
+function _sunoStage1(c) {
+  const { hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest, genre } = c;
   const _req = { hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest };
   const _clashKeys = [blend && blend.genre2, graftGenre].filter(k => k && k !== genre);
   const _clashes = (e) => _clashKeys.some(k => _BLEND_EXCLUDE_CLASH[k] && _BLEND_EXCLUDE_CLASH[k].test(e));
   const base = SUNO_GEN_SETTINGS_BASE[genre] || SUNO_GEN_SETTINGS_BASE.pop;
+  return { _req, _clashes, base };
+}
+
+function _sunoStage2(c) {
+  const { base, userExcludes, _clashes, genre, mood, _req, structure, aggression, lyricTier, rapStyle, userLearning } = c;
   let weirdness = base.weirdness;
   let styleInfluence = base.styleInfluence;
   // Per-song Suno "Exclude Styles" value. Insertion order = priority (user
@@ -272,12 +278,21 @@ function buildSunoSettings({ genre, substyle, mood, structure, rapStyle, userLea
   // Clamp + cap exclude list
   weirdness = Math.max(0, Math.min(100, Math.round(weirdness)));
   styleInfluence = Math.max(0, Math.min(100, Math.round(styleInfluence)));
+  return { weirdness, styleInfluence, excludes, learningApplied };
+}
+
+function _sunoStage3(c) {
+  const { length } = c;
 
   // v6 Max Mode — recommended past the ~2 minute mark (Suno's own guidance),
   // where consistency across a longer take is worth the extra credits.
   const _len = String(length || 'medium').toLowerCase();
   const _maxMode = MAX_MODE_LENGTHS.has(_len);
+  return { _maxMode };
+}
 
+function _sunoStageResult(c) {
+  const { userLearning, lyricTier, weirdness, styleInfluence, excludes, learningApplied, _maxMode } = c;
   return {
     weirdness,
     styleInfluence,
@@ -295,6 +310,14 @@ function buildSunoSettings({ genre, substyle, mood, structure, rapStyle, userLea
     learningApplied,
     sampleSize: userLearning?.sampleSize || 0
   };
+}
+
+function buildSunoSettings({ genre, substyle, mood, structure, rapStyle, userLearning, aggression, lyricTier, userExcludes, length, hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest }) {
+  const c = { genre, substyle, mood, structure, rapStyle, userLearning, aggression, lyricTier, userExcludes, length, hookStyle, vocal, blend, graftGenre, graftSection, featuredGuest };
+  Object.assign(c, _sunoStage1(c));
+  Object.assign(c, _sunoStage2(c));
+  Object.assign(c, _sunoStage3(c));
+  return _sunoStageResult(c);
 }
 
 module.exports = { SUNO_GEN_SETTINGS_BASE, MOOD_SUNO_MODIFIERS, SUNO_VARIETY_LOCK, SUNO_VARIETY_REASON, buildV6EditDirective, V6_VARIANT_DIRECTIVES, buildSunoSettings };

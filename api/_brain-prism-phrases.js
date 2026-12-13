@@ -189,7 +189,8 @@ function _prismHash01(str) {
 // max), and the band position is fixed by a concept-derived hash, so coherent
 // concepts spread across ~60-100 and weak ones fall under the REJECT floor.
 // User-typed metaphors are graded by real genre fit (no flat +30 inflation).
-function _scorePrism(q) {
+function _scoreStage1(c) {
+  const { q } = c;
   let s = 0;
   const prim = q.genre.primary;
   // Genre↔Metaphor fit (0-30). Home image is strongest but still varies by which
@@ -238,7 +239,14 @@ function _scorePrism(q) {
   }
   // Metaphor over-extension risk (0-10): a cross-genre borrow is likelier to over-extend.
   const jo = _prismHash01((m && m.token || '') + '|over');
-  s += (m && m.borrow) ? (3 + Math.round(jo * 4)) : (7 + Math.round(jo * 3)); // 3-7 vs 7-10
+  s += (m && m.borrow) ? (3 + Math.round(jo * 4)) : (7 + Math.round(jo * 3));
+  return { s };
+}
+
+function _scorePrism(q) {
+  const c = { q };
+  Object.assign(c, _scoreStage1(c));
+  const { s } = c;
   return Math.max(0, Math.min(100, Math.round(s)));
 }
 
@@ -247,8 +255,8 @@ function _scorePrism(q) {
 // params: { g1?, g2?, subject?, subjectPool?, metaphor?, flipAxis? (WHO|WHEN|EYES|VOICE),
 //           phrase?, phraseStrategy?, phraseMode? ('auto'|true), spice?, candidates?, allowedGenres? }.
 const _capFirst = s => String(s || '').replace(/^\s*([a-z])/, (m, c) => m.replace(c, c.toUpperCase()));
-function buildPrismConcept(params) {
-  params = params || {};
+function _prismConceptStage1(c) {
+  const { params } = c;
   const N = Math.max(1, Math.min(parseInt(params.candidates, 10) || 5, 12));
   // Phrase-flip activates when the user types a phrase, forces it on, or opts into
   // 'auto' (~35% of rolls surface a colloquial-phrase concept).
@@ -267,6 +275,11 @@ function buildPrismConcept(params) {
   // weak roll. We flag it (coherenceFloorMet/pinned) so the UI shows "Custom concept"
   // instead of silently shipping a misleading low "Coherence NN" badge.
   const pinned = !!(params.subject && params.metaphor) || !!(params.subject && params.flipAxis);
+  return { N, phraseOn, REJECT, MAX_ATTEMPTS, pinned };
+}
+
+function _prismConceptStage2(c) {
+  const { params, N, phraseOn, REJECT, MAX_ATTEMPTS } = c;
   let best = null, attempts = 0;
   while (attempts < MAX_ATTEMPTS) {
     attempts++;
@@ -291,6 +304,11 @@ function buildPrismConcept(params) {
   // read displayGenreLabel.
   const displayGenreLabel = genreLabel;
   const m = best.metaphor;
+  return { best, g, displayGenreLabel, m };
+}
+
+function _prismConceptStage3(c) {
+  const { m } = c;
   // touch = what PEOPLE read (conceptLine); touchModel adds the borrow's nod
   // instruction, which belongs only in the model-facing promptDirective.
   const _borrowLabel = m.fusionBorrow ? (GENRE_LABELS[m.borrow] || m.borrow) : '';
@@ -298,6 +316,11 @@ function buildPrismConcept(params) {
     ? ' the image of "' + m.token + '" (borrowed from ' + _borrowLabel + ')'
     : ' the image of "' + m.token + '" (' + (m.sentiment || 'the feeling underneath') + ')';
   const touchModel = touch + (m.fusionBorrow ? (m.nod ? ' — nod to the borrow, e.g. ' + m.nod : ' — name the borrow, don\'t sneak it') : '');
+  return { touch, touchModel };
+}
+
+function _prismConceptStage4(c) {
+  const { best, displayGenreLabel, m, touch, touchModel } = c;
   // ── TWO fields (punch-list #2) ──────────────────────────────────────────────
   // conceptLine    = HUMAN description (genre + subject + human strategy desc +
   //                  touchstone image). NO "Write a song where…" instruction voice.
@@ -327,6 +350,11 @@ function buildPrismConcept(params) {
         ', with' + touchModel + ' as a touchstone. ' + _capFirst(best.flip.reconciliation) + '.'
       : conceptLine;
   }
+  return { conceptLine, promptDirective };
+}
+
+function _prismConceptStageResult(c) {
+  const { params, N, REJECT, pinned, best, g, displayGenreLabel, m, conceptLine, promptDirective } = c;
   return {
     version: 'prism-1',
     subject: best.subject,
@@ -343,6 +371,16 @@ function buildPrismConcept(params) {
     promptDirective,                   // MODEL-facing directive (fed to buildSongPrompt as topic)
     meta: { rolledCandidates: N, spice: params.spice ? 'on' : 'low', phraseFlip: !!best.phrase }
   };
+}
+
+function buildPrismConcept(params) {
+  params = params || {};
+  const c = { params };
+  Object.assign(c, _prismConceptStage1(c));
+  Object.assign(c, _prismConceptStage2(c));
+  Object.assign(c, _prismConceptStage3(c));
+  Object.assign(c, _prismConceptStage4(c));
+  return _prismConceptStageResult(c);
 }
 
 module.exports = { PHRASE_FLIP_STRATEGIES, rollPhraseDial, _scorePrism, buildPrismConcept };

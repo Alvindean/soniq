@@ -8,6 +8,33 @@ const { ANTI_DROP_GENRES, ANTI_DROP_KILL_MOOD_RE, ANTI_DROP_MOOD_RE, CHORUS_INTR
 // param shape + Set + 3-state gate. Rides next to productionNote (arrangement),
 // NOT the lyric/syllable rules. Returns '' when hard-gated / probability-gated.
 // ════════════════════════════════════════════════════════════════════════════
+function _antiDropStage1(c) {
+  const { genre, princeActive, mode } = c;
+  // mode === 'on' forces past genre/mood/probability (still respects structural gate).
+
+  // ── Genre-tuned strip / keep targets ─────────────────────────────────────
+  let stripTargets, keepTargets;
+  if (genre === 'rnb') {
+    stripTargets = 'the bass, keys-wash, and reverb tails';
+    keepTargets = 'a single kept element (finger-snap or muted key), lead vocal, and air';
+  } else if (genre === 'hiphop') {
+    stripTargets = 'the 808 sub and melodic layers (keep the kick/hat skeleton)';
+    keepTargets = 'kick + hi-hat, lead vocal, and one atmospheric pad-tail';
+  } else {
+    // pop / edm-pop / default
+    stripTargets = 'the bass, sub, and pads';
+    keepTargets = 'kick, lead vocal, and high-air/reverb';
+  }
+
+  const princeClause = princeActive
+    ? " The Prince Method twins verse and chorus melody — Anti-Drop keeps that twinning and simply removes the energy LIFT, replacing 'chorus = melody made bigger' with 'chorus = melody made barer.' Both rules agree: never re-melody the hook."
+    : '';
+  const choiceNote = (mode === 'auto')
+    ? ' (Use this on ONE chorus — typically the 1st or 2nd hook — not every chorus; an over-used strip loses its shock.)'
+    : '';
+  return { stripTargets, keepTargets, princeClause, choiceNote };
+}
+
 function buildAntiDropNote({ genre, substyle, mood, structStr, hookStyle,
   princeActive, freestyleMode, mode = 'auto' } = {}) {
   // ── Hard gates → no-op ───────────────────────────────────────────────────
@@ -33,29 +60,9 @@ function buildAntiDropNote({ genre, substyle, mood, structStr, hookStyle,
     // Probability gate — keep the strip a special move, not a tic (~50%).
     if (Math.random() > 0.5) return '';
   }
-  // mode === 'on' forces past genre/mood/probability (still respects structural gate).
-
-  // ── Genre-tuned strip / keep targets ─────────────────────────────────────
-  let stripTargets, keepTargets;
-  if (genre === 'rnb') {
-    stripTargets = 'the bass, keys-wash, and reverb tails';
-    keepTargets = 'a single kept element (finger-snap or muted key), lead vocal, and air';
-  } else if (genre === 'hiphop') {
-    stripTargets = 'the 808 sub and melodic layers (keep the kick/hat skeleton)';
-    keepTargets = 'kick + hi-hat, lead vocal, and one atmospheric pad-tail';
-  } else {
-    // pop / edm-pop / default
-    stripTargets = 'the bass, sub, and pads';
-    keepTargets = 'kick, lead vocal, and high-air/reverb';
-  }
-
-  const princeClause = princeActive
-    ? " The Prince Method twins verse and chorus melody — Anti-Drop keeps that twinning and simply removes the energy LIFT, replacing 'chorus = melody made bigger' with 'chorus = melody made barer.' Both rules agree: never re-melody the hook."
-    : '';
-  const choiceNote = (mode === 'auto')
-    ? ' (Use this on ONE chorus — typically the 1st or 2nd hook — not every chorus; an over-used strip loses its shock.)'
-    : '';
-
+  const c = { genre, substyle, mood, structStr, hookStyle, princeActive, freestyleMode, mode };
+  Object.assign(c, _antiDropStage1(c));
+  const { stripTargets, keepTargets, princeClause, choiceNote } = c;
   return `\n\n🎚️ ANTI-DROP — STRIPPED CHORUS (arrangement, not melody): Build the PRE-CHORUS to maximum tension — stack layers, rise the synths/strings, tighten the rhythm, end on an unresolved lift as if a huge chorus is coming. Then at the CHORUS DOWNBEAT, do the OPPOSITE of a wall-of-sound drop: STRIP the arrangement. Cut the ${stripTargets} and leave only ${keepTargets}. The hook sits in the hole — negative space IS the payoff, the silence around the vocal is the hook's spotlight. This INVERTS the usual 'chorus is bigger/fuller' reflex: here the chorus is EMPTIER than the build that led to it, and the emptiness lands harder than a crescendo would.
 MELODY UNCHANGED: this is an ARRANGEMENT move only. The hook melody, syllable target, and contour stay exactly as written — do NOT rewrite the tune, do NOT drop a word.${princeClause}
 In the lyrics, mark the stripped chorus with an inline TYPE 3 tag such as [Stripped] or [Drums + Vocal Only] on the chorus's first line, and use a [Build] tag at the end of the pre-chorus so the platform hears the rise-then-cut.${choiceNote}
@@ -73,17 +80,8 @@ The ARRANGEMENT BLUEPRINT must spell this out section-by-section: pre-chorus = a
 // forced INSTRUMENTAL and stated AFTER the drum bars (graceful coexistence,
 // never two intro identities). Defers melodic unity to the Prince Method.
 // ════════════════════════════════════════════════════════════════════════════
-function buildChorusIntroNote({ genre, structStr, substyle, freestyleMode,
-  drumLedIntro = false, antiDropActive = false, princeActive = false, mode = 'auto' } = {}) {
-  if (mode === 'off') return '';
-  if (freestyleMode) return '';
-  const sStr = String(structStr || '');
-  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';
-
-  const subHit = CHORUS_INTRO_SUBSTYLE_RE.test(String(substyle || ''));
-  if (mode === 'auto') {
-    if (!CHORUS_INTRO_GENRES.has(genre) && !subHit) return '';
-  }
+function _chorusIntroStage1(c) {
+  const { genre, drumLedIntro, subHit, antiDropActive, princeActive } = c;
   // mode === 'on' forces past the genre/substyle gate (still respects off/freestyle/no-chorus).
 
   const introBars = (genre === 'kpop') ? '2–4' : '4–8';
@@ -110,7 +108,23 @@ function buildChorusIntroNote({ genre, structStr, substyle, freestyleMode,
   const unityClause = princeActive
     ? `\n4. UNITY GUARD — the intro hook and every chorus are the SAME tune at different sizes; the Prince Method note is active, so the intro teaser counts as ONE of the hook's recurrences toward the earworm-repetition target — do not write a separate intro melody.`
     : `\n4. UNITY GUARD — the intro hook and every chorus are the SAME tune at different sizes; do not write a separate intro melody, only a smaller statement of the chorus tune.`;
+  return { introBars, teaserMode, teaserModeDetail, antiDropClause, unityClause };
+}
 
+function buildChorusIntroNote({ genre, structStr, substyle, freestyleMode,
+  drumLedIntro = false, antiDropActive = false, princeActive = false, mode = 'auto' } = {}) {
+  if (mode === 'off') return '';
+  if (freestyleMode) return '';
+  const sStr = String(structStr || '');
+  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';
+
+  const subHit = CHORUS_INTRO_SUBSTYLE_RE.test(String(substyle || ''));
+  if (mode === 'auto') {
+    if (!CHORUS_INTRO_GENRES.has(genre) && !subHit) return '';
+  }
+  const c = { genre, structStr, substyle, freestyleMode, drumLedIntro, antiDropActive, princeActive, mode, subHit };
+  Object.assign(c, _chorusIntroStage1(c));
+  const { introBars, teaserMode, teaserModeDetail, antiDropClause, unityClause } = c;
   return `\n\n🎟️ CHORUS-IN-INTRO — TEASER OPEN (hook-forward intro):
 Open the song by PLAYING THE CHORUS'S BEST PART FIRST so the listener hears the catchiest moment inside the first 7 seconds — then pull it away and make them wait for the full payoff.
 1. STATE THE HOOK UP FRONT — the first ${introBars} bars carry the CHORUS hook melody/contour, delivered as ${teaserMode}. ${teaserModeDetail}
@@ -229,24 +243,8 @@ function _intervalMoodTargets(mood) {
   return out.slice(0, 2);
 }
 
-function buildIntervalMapNote({ genre, mood, structure, structStr, arc,
-  princeActive = false, hookStyle, freestyleMode, mode = 'auto' } = {}) {
-  // ── Hard gates → no-op ───────────────────────────────────────────────────
-  if (mode === 'off') return '';
-  if (freestyleMode) return '';
-  const sStr = String(structStr || '');
-  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return ''; // no sung peak → nothing to leap to
-
-  // ── Genre eligibility (auto) — melodic/sung genres; hiphop only on sung hook ─
-  const hs = String(hookStyle || '');
-  const hiphopSungHook = genre === 'hiphop'
-    && /Smooth Sung|Half-Sung|Melodic Auto-Tune|Octave Jump|Title Drop/i.test(hs);
-  if (mode === 'auto') {
-    if (!INTERVAL_MAP_GENRES.has(genre) && !hiphopSungHook) return '';
-  }
-  // mode === 'on' forces past the genre gate (still respects off/freestyle/no-chorus).
-  // Even forced: a bare rap with no sung hook has no topline to direct.
-  if (genre === 'hiphop' && !hiphopSungHook) return '';
+function _intervalStage1(c) {
+  const { mood, sStr, hs, arc } = c;
 
   // ── Surface the 1-2 target emotions+intervals for THIS song's mood ───────
   const targetKeys = _intervalMoodTargets(mood);
@@ -271,10 +269,39 @@ function buildIntervalMapNote({ genre, mood, structure, structStr, arc,
 
   // ── Composition note (coexist, do not duplicate) ─────────────────────────
   const arcActive = !!(arc && arc !== 'none');
+  return { moodLine, preChorusClause, octaveCarveout, arcActive };
+}
+
+function _intervalStage2(c) {
+  const { princeActive, arcActive } = c;
   const compositionClause = (princeActive || arcActive)
     ? `\nWORKS WITH: ${arcActive ? 'the EMOTIONAL ARC (it already says WHERE each feeling peaks — this rule only decides WHICH interval carries it there)' : ''}${(arcActive && princeActive) ? '; ' : ''}${princeActive ? 'the unified verse=chorus melody (keep that twinned contour — these intervals live AT its peaks, they do not rewrite the tune)' : ''}.`
     : '';
+  return { compositionClause };
+}
 
+function buildIntervalMapNote({ genre, mood, structure, structStr, arc,
+  princeActive = false, hookStyle, freestyleMode, mode = 'auto' } = {}) {
+  // ── Hard gates → no-op ───────────────────────────────────────────────────
+  if (mode === 'off') return '';
+  if (freestyleMode) return '';
+  const sStr = String(structStr || '');
+  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return ''; // no sung peak → nothing to leap to
+
+  // ── Genre eligibility (auto) — melodic/sung genres; hiphop only on sung hook ─
+  const hs = String(hookStyle || '');
+  const hiphopSungHook = genre === 'hiphop'
+    && /Smooth Sung|Half-Sung|Melodic Auto-Tune|Octave Jump|Title Drop/i.test(hs);
+  if (mode === 'auto') {
+    if (!INTERVAL_MAP_GENRES.has(genre) && !hiphopSungHook) return '';
+  }
+  // mode === 'on' forces past the genre gate (still respects off/freestyle/no-chorus).
+  // Even forced: a bare rap with no sung hook has no topline to direct.
+  if (genre === 'hiphop' && !hiphopSungHook) return '';
+  const c = { genre, mood, structure, structStr, arc, princeActive, hookStyle, freestyleMode, mode, sStr, hs };
+  Object.assign(c, _intervalStage1(c));
+  Object.assign(c, _intervalStage2(c));
+  const { moodLine, preChorusClause, octaveCarveout, compositionClause } = c;
   return `\n\n🎹 CAROLE KING INTERVAL-EMOTION MAP — melodic direction:
 This engine emits LYRICS + a PROMPT (no notes) — so direct the TOPLINE's melodic LEAPS, not just words. Use Carole King's method: MAP THE EMOTION AT EACH SECTION FIRST, then LEAP THE MATCHING INTERVAL to deliver it. The interval IS the feeling, made audible.
 THE FORMULA (place the interval that carries each emotion at the matching structural peak):

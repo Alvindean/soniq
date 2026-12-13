@@ -184,7 +184,8 @@ const HARMONY_WALL_GENRES= new Set(['rnb','gospel','pop','rock']);
 const SPOKEN_INTIMACY_GENRES = new Set(['rnb','pop','hiphop','gospel']);
 const QUIET_STORM_GENRES = new Set(['rnb','jazz']);
 
-function buildStyleCraftNotes(genreKey) {
+function _styleCraftStage1(c) {
+  const { genreKey } = c;
   const g = String(genreKey || '').toLowerCase();
   const out = [];
   // ── BATTLE RAP (3) ──
@@ -209,6 +210,11 @@ function buildStyleCraftNotes(genreKey) {
     out.push({ id: 'style-twist-end', priority: 40, group: null, spine: null,
       text: `\n\nTWIST-ENDING STORY — the final-verse reveal (country story-song → folk, singer-songwriter, narrative pop):\nStructure the song so the LAST verse recontextualizes everything before it — a death, a secret, a time-jump, a reveal that reframes the earlier verses in a heavier light. Plant the clues early and innocent; pay them off at the end. The chorus can mean one thing in verse 1 and something devastating by the last chorus. RULE: the twist must be EARNED by details already present — a cheat reveal (info withheld unfairly) breaks the contract.` });
   }
+  return { g, out };
+}
+
+function _styleCraftStage2(c) {
+  const { g, out } = c;
   if (PLAINSPOKEN_GENRES.has(g) && Math.random() < 0.20) {
     out.push({ id: 'style-plainspoken', priority: 50, group: 'register', spine: null,
       text: `\n\nPLAINSPOKEN ADDRESS — the front-porch register (country / Americana → folk, roots, singer-songwriter):\nWrite in plain, direct, unpretentious diction — talking TO the listener like a neighbor on the porch, not performing at them. No ornate vocabulary, no forced cleverness; the power is honest, concrete, conversational language and one true detail. The OPPOSITE of the rare-word register — accessibility as craft. RULE: every line should sound like something a real person would actually say out loud.` });
@@ -230,6 +236,14 @@ function buildStyleCraftNotes(genreKey) {
     out.push({ id: 'style-quiet-storm', priority: 50, group: 'register', spine: null,
       text: `\n\nQUIET-STORM REGISTER — slow-jam intimacy (Sade / Maxwell / D'Angelo → soul, alt-R&B, jazz):\nWrite in a hushed, sensual, restrained register — close-mic, lots of space, the lyric breathing between phrases, nothing oversung. Sensuality through UNDERSTATEMENT: warmth, patience, one held image instead of ten. The vocal sits low and intimate, more felt than performed.\nPRODUCTION LOCK: the SONG PROMPT Full prompt MUST include — "quiet storm, intimate close-mic vocal, sparse warm arrangement, slow-jam, understated".` });
   }
+  return {};
+}
+
+function buildStyleCraftNotes(genreKey) {
+  const c = { genreKey };
+  Object.assign(c, _styleCraftStage1(c));
+  _styleCraftStage2(c);
+  const { out } = c;
   return out;
 }
 

@@ -13,7 +13,9 @@ const { MELODIC_UNITY_GENRES } = require('./_brain-genre-gates');
 // the metaphor lightly, then expand the EMOTIONAL meaning using DIFFERENT
 // images that carry the same feeling. Highlight the idea — don't drown in it.
 // ════════════════════════════════════════════════════════════════════════════
-function buildMetaphorBalanceNote() {
+
+
+function _metaBalanceText1() {
   return `
 
 🎯 METAPHOR BALANCE — ABSOLUTE RULE (ENFORCE PER VERSE):
@@ -48,7 +50,11 @@ WRONG (extended-metaphor mining — do not do this):
 RIGHT (touchpoint + sentiment expansion):
   "Take a picture, we really here
    Whole block watchin', the room go quiet
-   Live loud enough that they feel it from blocks away
+`;
+}
+
+function _metaBalanceText2() {
+  return `   Live loud enough that they feel it from blocks away
    Leave a mark on the night they gon' play it back"
 
 THE TEST — for every verse:
@@ -59,6 +65,10 @@ Listeners feel the SENTIMENT, not the vocabulary. A verse that uses one camera i
 
 CALLBACKS ARE EXEMPT:
 A single callback to the original metaphor in a later chorus or bridge is fine — that's a structural rhyme. The rule is about the BODY of verses, not deliberate hook-callbacks.`;
+}
+
+function buildMetaphorBalanceNote() {
+  return (_metaBalanceText1() + _metaBalanceText2());
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -88,6 +98,52 @@ function _princeParseRange(str) {
   const single = String(str).match(/(\d+)/);
   if (single) { const n = parseInt(single[1], 10); return [n, n]; }
   return null;
+}
+
+function _princeStage1(c) {
+  const { octaveOrKeyMove, hasPreChorus, hasBridge } = c;
+
+  // ── LITERAL / TRANSPOSED directive (chorus-driven genres) ────────────────
+  const octaveCarveout = octaveOrKeyMove
+    ? `\nOCTAVE / KEY CARVE-OUT: this hook uses an Octave Jump / Final-Chorus Key Change — keep the RHYTHM and CONTOUR identical and TRANSPOSE the phrase up; do NOT rewrite the phrase. The leap IS the lift, not a new tune.`
+    : '';
+
+  let departureClause;
+  if (hasPreChorus) {
+    departureClause = `\nDEPARTURE (pre-chorus): put ALL the contrast in the PRE-CHORUS — change the meter, add ≥ +2 syllables, end on an unresolved cadence, then SNAP back to the twinned verse/chorus tune. The pre-chorus is the only sanctioned parity-break.`;
+  } else if (hasBridge) {
+    departureClause = `\nDEPARTURE (bridge): with no pre-chorus, put the melodic departure in the BRIDGE — a contrasting tune and meter that resolves back into the returning chorus. Verses and choruses stay twinned.`;
+  } else {
+    departureClause = `\nDEPARTURE (2-bar lift): with no pre-chorus and no bridge, use a 2-bar lift or the last verse line as the micro-departure (small meter/stress break) before the chorus returns. Keep it tiny — the twinned tune is the rule.`;
+  }
+  return { octaveCarveout, departureClause };
+}
+
+function _princeStageResult(c) {
+  const { target, noOverlapNote, octaveCarveout, departureClause } = c;
+  return `\n\n🎼 PRINCE METHOD — MELODIC UNITY (earworm lock):
+The VERSE melody and the CHORUS melody must be ALMOST THE SAME TUNE. This is the
+Prince / Max Martin / Katy Perry principle: one melodic idea, repeated until it lodges
+in the listener's head. Do NOT write a brand-new melody for the chorus.
+
+This engine emits LYRICS, not notes — so encode "same melody" as STRUCTURE:
+1. SYLLABLE + STRESS PARITY — write each twinned verse line and chorus line to the SAME
+   syllable target (${target} syllables) with the SAME stressed-beat positions, so the
+   identical tune literally fits both.${noOverlapNote ? noOverlapNote.trim() + '.' : ''} Match the stress grid line-for-line
+   (DA-da-da-DA in the verse = DA-da-da-DA in the chorus). Hook line: ±0 syllables.
+   Body lines: within ±1.
+2. SAME MELODIC SHAPE — same contour and rhythmic cell. The chorus is the verse melody
+   made BIGGER through ENERGY and ARRANGEMENT (fuller production, higher placement,
+   stacked vocals), NOT through a different tune.
+3. KEEP ENERGY CONTRAST, KEEP MELODY CONSTANT — verse intimate, chorus full; that
+   dynamic lift is the contrast budget. The MELODY itself stays twinned.
+4. REPETITION = THE EARWORM — the hook phrase recurs at least 3× (ideally 4–6). On each
+   repeat keep the melody but allow ONE micro-variation (a held note, an ad-lib, a single
+   word change). Because the verse shares the hook's contour, the listener hears the core
+   tune 6–10× across the song.${octaveCarveout}${departureClause}
+THE TEST: hum the verse, then hum the chorus — a stranger should recognise them as the
+SAME melody at two energy levels. If you must change the tune for the chorus to work, the
+hook isn't strong enough — rewrite the hook, don't re-melody it.`;
 }
 
 function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
@@ -157,44 +213,9 @@ function buildPrinceMethodNote({ genre, mood, structure, structStr, sylBudget,
 Anchor the recurring hook so it lodges as the earworm, but Do NOT force verse=chorus pitch parity — see the per-genre rule below.
 ${relaxedRule}`;
   }
-
-  // ── LITERAL / TRANSPOSED directive (chorus-driven genres) ────────────────
-  const octaveCarveout = octaveOrKeyMove
-    ? `\nOCTAVE / KEY CARVE-OUT: this hook uses an Octave Jump / Final-Chorus Key Change — keep the RHYTHM and CONTOUR identical and TRANSPOSE the phrase up; do NOT rewrite the phrase. The leap IS the lift, not a new tune.`
-    : '';
-
-  let departureClause;
-  if (hasPreChorus) {
-    departureClause = `\nDEPARTURE (pre-chorus): put ALL the contrast in the PRE-CHORUS — change the meter, add ≥ +2 syllables, end on an unresolved cadence, then SNAP back to the twinned verse/chorus tune. The pre-chorus is the only sanctioned parity-break.`;
-  } else if (hasBridge) {
-    departureClause = `\nDEPARTURE (bridge): with no pre-chorus, put the melodic departure in the BRIDGE — a contrasting tune and meter that resolves back into the returning chorus. Verses and choruses stay twinned.`;
-  } else {
-    departureClause = `\nDEPARTURE (2-bar lift): with no pre-chorus and no bridge, use a 2-bar lift or the last verse line as the micro-departure (small meter/stress break) before the chorus returns. Keep it tiny — the twinned tune is the rule.`;
-  }
-
-  return `\n\n🎼 PRINCE METHOD — MELODIC UNITY (earworm lock):
-The VERSE melody and the CHORUS melody must be ALMOST THE SAME TUNE. This is the
-Prince / Max Martin / Katy Perry principle: one melodic idea, repeated until it lodges
-in the listener's head. Do NOT write a brand-new melody for the chorus.
-
-This engine emits LYRICS, not notes — so encode "same melody" as STRUCTURE:
-1. SYLLABLE + STRESS PARITY — write each twinned verse line and chorus line to the SAME
-   syllable target (${target} syllables) with the SAME stressed-beat positions, so the
-   identical tune literally fits both.${noOverlapNote ? noOverlapNote.trim() + '.' : ''} Match the stress grid line-for-line
-   (DA-da-da-DA in the verse = DA-da-da-DA in the chorus). Hook line: ±0 syllables.
-   Body lines: within ±1.
-2. SAME MELODIC SHAPE — same contour and rhythmic cell. The chorus is the verse melody
-   made BIGGER through ENERGY and ARRANGEMENT (fuller production, higher placement,
-   stacked vocals), NOT through a different tune.
-3. KEEP ENERGY CONTRAST, KEEP MELODY CONSTANT — verse intimate, chorus full; that
-   dynamic lift is the contrast budget. The MELODY itself stays twinned.
-4. REPETITION = THE EARWORM — the hook phrase recurs at least 3× (ideally 4–6). On each
-   repeat keep the melody but allow ONE micro-variation (a held note, an ad-lib, a single
-   word change). Because the verse shares the hook's contour, the listener hears the core
-   tune 6–10× across the song.${octaveCarveout}${departureClause}
-THE TEST: hum the verse, then hum the chorus — a stranger should recognise them as the
-SAME melody at two energy levels. If you must change the tune for the chorus to work, the
-hook isn't strong enough — rewrite the hook, don't re-melody it.`;
+  const c = { genre, mood, structure, structStr, sylBudget, hookStyle, freestyleMode, noBridgeTier, mode, target, noOverlapNote, hasPreChorus, hasBridge, octaveOrKeyMove };
+  Object.assign(c, _princeStage1(c));
+  return _princeStageResult(c);
 }
 
 module.exports = { buildMetaphorBalanceNote, PRINCE_MOTIF_GENRES, buildPrinceMethodNote };

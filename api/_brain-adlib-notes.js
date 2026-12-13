@@ -213,18 +213,8 @@ function _composeMoodOverlay(buckets) {
   };
 }
 
-function buildAdlibNote(genre, mood, substyle, opts) {
-  const a = ADLIB_BIBLE[_normalizeGenreKey(genre)];
-  if (!a) return '';
-
-  // Explicit off-switch, honored end-to-end. Callers pass { suppress:true }
-  // (e.g. a vocal-descriptor profile carrying a 'no ad-libs' negative); a mood
-  // that resolves to the 'solemn' near-zero tier also forces silence. Emit an
-  // affirmative ban so the model doesn't improvise ad-libs into the gap.
-  const suppress = !!(opts && opts.suppress) || _classifyMoodBuckets(mood).includes('solemn');
-  if (suppress) {
-    return `\n\nAD-LIBS: NONE. This song uses ZERO ad-libs — do not place any (parenthetical) interjections, background shouts, vocables, or crowd chants anywhere. The bare vocal is intentional.`;
-  }
+function _adlibStage1(c) {
+  const { a, substyle, mood } = c;
 
   // Pool = genre base sounds + (optional) substyle-specific ad-libs from
   // RAP_STYLE_ADLIBS. The substyle bank covers Trap (skrrt etc.), Drill,
@@ -262,6 +252,11 @@ function buildAdlibNote(genre, mood, substyle, opts) {
       if (!pool.some(p => p.toLowerCase() === s.toLowerCase())) pool.unshift(s);
     }
   }
+  return { pool, overlay, banned };
+}
+
+function _adlibStage2(c) {
+  const { a, overlay, pool, banned } = c;
 
   let density     = (overlay && overlay.density)   || a.density;
   const placement = (overlay && overlay.placement) || a.placement;
@@ -287,10 +282,34 @@ function buildAdlibNote(genre, mood, substyle, opts) {
   const toneLine = (overlay && overlay.toneNote)
     ? `\nVibe tone: ${overlay.toneNote}`
     : '';
+  return { density, placement, sounds, banLine, toneLine };
+}
+
+function _adlibStage3(c) {
+  const { overlay } = c;
   const bucketLine = (overlay && overlay.buckets.length)
     ? `\nResolved mood buckets: ${overlay.buckets.join(', ')}`
     : '';
+  return { bucketLine };
+}
 
+function buildAdlibNote(genre, mood, substyle, opts) {
+  const a = ADLIB_BIBLE[_normalizeGenreKey(genre)];
+  if (!a) return '';
+
+  // Explicit off-switch, honored end-to-end. Callers pass { suppress:true }
+  // (e.g. a vocal-descriptor profile carrying a 'no ad-libs' negative); a mood
+  // that resolves to the 'solemn' near-zero tier also forces silence. Emit an
+  // affirmative ban so the model doesn't improvise ad-libs into the gap.
+  const suppress = !!(opts && opts.suppress) || _classifyMoodBuckets(mood).includes('solemn');
+  if (suppress) {
+    return `\n\nAD-LIBS: NONE. This song uses ZERO ad-libs — do not place any (parenthetical) interjections, background shouts, vocables, or crowd chants anywhere. The bare vocal is intentional.`;
+  }
+  const c = { genre, mood, substyle, opts, a };
+  Object.assign(c, _adlibStage1(c));
+  Object.assign(c, _adlibStage2(c));
+  Object.assign(c, _adlibStage3(c));
+  const { density, placement, sounds, banLine, toneLine, bucketLine } = c;
   return `\n\nAD-LIBS (Suno parentheses syntax — use throughout):
 Sounds: ${sounds} — ${placement}
 (Map any "drop"/"breakdown"/"pre-drop"/"post-drop" placement to the nearest real section tag this song uses — [Chorus] entry, [Bridge], or [Outro].)

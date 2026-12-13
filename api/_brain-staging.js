@@ -188,10 +188,8 @@ function _continuityBody(lyrics) {
   return String(lyrics || '').replace(/\[[^\]]*\]/g, ' ');
 }
 
-function checkContinuity(lyrics) {
-  const body = _continuityBody(lyrics);
-  const findings = [];
-  if (!body.trim()) return { ok: true, findings: [], checked: false };
+function _continuityStage1(c) {
+  const { body, findings } = c;
 
   for (const pat of CONTINUITY_PATTERNS) {
     const hitsA = body.match(pat.a.re) || [];
@@ -211,6 +209,11 @@ function checkContinuity(lyrics) {
 
   // Duration contradictions, grouped by unit.
   const byUnit = {};
+  return { byUnit };
+}
+
+function _continuityStage2(c) {
+  const { body, byUnit, findings } = c;
   let m;
   _DURATION_RE.lastIndex = 0;
   while ((m = _DURATION_RE.exec(body)) !== null) {
@@ -230,7 +233,16 @@ function checkContinuity(lyrics) {
       });
     }
   }
+  return {};
+}
 
+function checkContinuity(lyrics) {
+  const body = _continuityBody(lyrics);
+  const findings = [];
+  if (!body.trim()) return { ok: true, findings: [], checked: false };
+  const c = { lyrics, body, findings };
+  Object.assign(c, _continuityStage1(c));
+  _continuityStage2(c);
   return { ok: findings.length === 0, findings: findings, checked: true };
 }
 

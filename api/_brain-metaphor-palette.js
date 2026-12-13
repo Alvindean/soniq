@@ -329,10 +329,8 @@ const CROSS_STYLE_METAPHOR_BORROWS = {
   }
 };
 
-function buildMetaphorPaletteNote(genre, fusionGenre) {
-  const norm = _normalizeGenreKey(genre);
-  const palette = GENRE_METAPHOR_PALETTE[norm];
-  if (!palette) return '';
+function _metaPaletteStage1(c) {
+  const { palette } = c;
 
   // Sample 4 random families (Fisher-Yates) so each generation differs.
   const families = palette.families.slice();
@@ -341,6 +339,11 @@ function buildMetaphorPaletteNote(genre, fusionGenre) {
     const tmp = families[i]; families[i] = families[j]; families[j] = tmp;
   }
   const sampled = families.slice(0, Math.min(4, families.length));
+  return { sampled };
+}
+
+function _metaPaletteStage2(c) {
+  const { fusionGenre, norm } = c;
 
   // Cross-style borrow section. Lucky-style fusions arrive with a fixed key
   // order (e.g. FUSION_DATA stores "Hip-Hop+Metal", not "Metal+Hip-Hop"), so
@@ -366,7 +369,17 @@ function buildMetaphorPaletteNote(genre, fusionGenre) {
       }
     }
   }
+  return { borrowSection };
+}
 
+function buildMetaphorPaletteNote(genre, fusionGenre) {
+  const norm = _normalizeGenreKey(genre);
+  const palette = GENRE_METAPHOR_PALETTE[norm];
+  if (!palette) return '';
+  const c = { genre, fusionGenre, norm, palette };
+  Object.assign(c, _metaPaletteStage1(c));
+  Object.assign(c, _metaPaletteStage2(c));
+  const { sampled, borrowSection } = c;
   return '\n\n🎨 METAPHOR PALETTE — expand the surface area beyond obvious defaults:\n\n' +
     'Each family carries a SENTIMENT (the feeling). ANY image from a family lands the same emotional truth — so VARY the surface across the verse instead of mining one image. These are seeds, not requirements; expand them with your own images that share the sentiment.\n\n' +
     sampled.map(function (f) {

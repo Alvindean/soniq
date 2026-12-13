@@ -216,6 +216,23 @@ const CROSSOVER_TAXONOMY = {
 // between two genres in the form of shared brackets, rhyme schemes, and
 // fusion-DNA architectures. Returns '' if no cross-pollination is found
 // (e.g. very thin genre coverage). Used in buildLuckyPrompt.
+function _crossoverStage1(c) {
+  const { k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA } = c;
+
+  const lines = [`\n\n🧬 FUSION CROSSOVER — where ${k1} and ${k2} MESH naturally:`];
+  if (sharedBrackets.length) {
+    lines.push(`• Shared bracket tags (use these in BOTH the verse and the chorus to anchor the fusion): ${sharedBrackets.slice(0, 6).join(' · ')}`);
+  }
+  if (sharedRhymes.length) {
+    lines.push(`• Shared rhyme schemes (the fusion's lyric backbone): ${sharedRhymes.slice(0, 3).join(' · ')}`);
+  }
+  if (sharedFusionDNA.length) {
+    lines.push(`• Shared architectural moves (the fusion's structural anchors): ${sharedFusionDNA.slice(0, 4).join(' · ')}`);
+  }
+  lines.push(`The fusion lands when these shared anchors are EXPLICIT in the song. Don't just stylistically blend — let one shared move from each list above carry across the whole song.`);
+  return { lines };
+}
+
 function buildCrossoverNote(g1, g2) {
   if (!g1 || !g2) return '';
   const k1 = String(_normalizeGenreKey(g1)).toLowerCase();
@@ -254,18 +271,9 @@ function buildCrossoverNote(g1, g2) {
   }
 
   if (!sharedBrackets.length && !sharedRhymes.length && !sharedFusionDNA.length) return '';
-
-  const lines = [`\n\n🧬 FUSION CROSSOVER — where ${k1} and ${k2} MESH naturally:`];
-  if (sharedBrackets.length) {
-    lines.push(`• Shared bracket tags (use these in BOTH the verse and the chorus to anchor the fusion): ${sharedBrackets.slice(0, 6).join(' · ')}`);
-  }
-  if (sharedRhymes.length) {
-    lines.push(`• Shared rhyme schemes (the fusion's lyric backbone): ${sharedRhymes.slice(0, 3).join(' · ')}`);
-  }
-  if (sharedFusionDNA.length) {
-    lines.push(`• Shared architectural moves (the fusion's structural anchors): ${sharedFusionDNA.slice(0, 4).join(' · ')}`);
-  }
-  lines.push(`The fusion lands when these shared anchors are EXPLICIT in the song. Don't just stylistically blend — let one shared move from each list above carry across the whole song.`);
+  const c = { g1, g2, k1, k2, sharedBrackets, sharedRhymes, sharedFusionDNA };
+  Object.assign(c, _crossoverStage1(c));
+  const { lines } = c;
   return lines.join('\n');
 }
 

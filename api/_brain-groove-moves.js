@@ -13,21 +13,8 @@ const { GENRE_BASS_PROFILES, MELODIC_BASS_BALLAD_RE, MELODIC_BASS_GENRES, MELODI
 // no-[Chorus] and when the post-chorus archetype is already 'Hook Echo'. Its
 // riff may reference the MELODIC_CLICHES bank and defers contour to Prince.
 // ════════════════════════════════════════════════════════════════════════════
-function buildPopDropNote({ genre, structStr, hookStyle, substyle, postChorusName, freestyleMode,
-  princeActive = false, melodicBassActive = false, clicheActive = false, antiDropActive = false, mode = 'auto' } = {}) {
-  if (mode === 'off') return '';
-  if (freestyleMode) return '';
-  const sStr = String(structStr || '');
-  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';          // hard-gate (covers a-cappella / no chorus)
-  if (/Hook Echo/i.test(String(postChorusName || ''))) return '';        // archetype already covers it — no double-emission
-
-  const sub = String(substyle || '');
-  const subHit = POP_DROP_SUBSTYLE_RE.test(sub);
-  if (mode === 'auto') {
-    if (POP_DROP_HURT_GENRES.has(genre)) return '';
-    if (!POP_DROP_GENRES.has(genre) && !subHit) return '';
-    if (genre === 'hiphop' && !/Smooth Sung|Half-Sung|Melodic Auto-Tune/i.test(String(hookStyle || ''))) return ''; // rapped hook → off
-  }
+function _popDropStage1(c) {
+  const { genre, sub, princeActive, clicheActive, melodicBassActive, antiDropActive } = c;
   // mode === 'on' forces past the genre check (still respects hard gates + Hook Echo).
 
   // Lead instrument — substyle flavor overrides the base genre lead.
@@ -54,7 +41,27 @@ function buildPopDropNote({ genre, structStr, hookStyle, substyle, postChorusNam
   const antiDropClause = antiDropActive
     ? ` If the chorus was anti-dropped, this riff is its release valve — chain the stripped chorus into this instrumental answer.`
     : '';
+  return { leadInstr, sunoTags, princeClause, clicheClause, melodicBassClause, antiDropClause };
+}
 
+function buildPopDropNote({ genre, structStr, hookStyle, substyle, postChorusName, freestyleMode,
+  princeActive = false, melodicBassActive = false, clicheActive = false, antiDropActive = false, mode = 'auto' } = {}) {
+  if (mode === 'off') return '';
+  if (freestyleMode) return '';
+  const sStr = String(structStr || '');
+  if (!/\[(?:Chorus|Hook|Final Chorus)/i.test(sStr)) return '';          // hard-gate (covers a-cappella / no chorus)
+  if (/Hook Echo/i.test(String(postChorusName || ''))) return '';        // archetype already covers it — no double-emission
+
+  const sub = String(substyle || '');
+  const subHit = POP_DROP_SUBSTYLE_RE.test(sub);
+  if (mode === 'auto') {
+    if (POP_DROP_HURT_GENRES.has(genre)) return '';
+    if (!POP_DROP_GENRES.has(genre) && !subHit) return '';
+    if (genre === 'hiphop' && !/Smooth Sung|Half-Sung|Melodic Auto-Tune/i.test(String(hookStyle || ''))) return ''; // rapped hook → off
+  }
+  const c = { genre, structStr, hookStyle, substyle, postChorusName, freestyleMode, princeActive, melodicBassActive, clicheActive, antiDropActive, mode, sub };
+  Object.assign(c, _popDropStage1(c));
+  const { leadInstr, sunoTags, princeClause, clicheClause, melodicBassClause, antiDropClause } = c;
   return `\n\n🎹 POP DROP — INSTRUMENTAL LEAD-MELODY POST-CHORUS (${mode}):
 After the chorus, insert a SHORT instrumental post-chorus (2–4 bars) where a single MEMORABLE LEAD MELODIC RIFF — ${leadInstr} — carries the section in place of the lead vocal. This is the ear's rest and the song's contrast hook: the listener has just heard words, now they hear the song's most quotable INSTRUMENTAL phrase.
 THE RIFF: it must ANSWER or ECHO the vocal hook — a melodic call-and-response, not a brand-new idea. Take the chorus contour and let the instrument 'sing' it back, or land a counter-phrase that resolves the hook's tension. This is NOT a bass drop or an energy explosion — it is a melodic answer-hook.${princeClause}${clicheClause}${melodicBassClause}${antiDropClause}

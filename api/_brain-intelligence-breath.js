@@ -11,7 +11,8 @@ const { GENRE_SECTION_DNA } = require('./_brain-section-dna');
 // Baked into the server — returns structured advice the client can display.
 // ═══════════════════════════════════════════════════════════════════════════
 
-function buildPromptIntelligence(params) {
+function _intelStage1(c) {
+  const { params } = c;
   const {
     genre = 'pop',
     topic = '',
@@ -32,6 +33,11 @@ function buildPromptIntelligence(params) {
   // If no breakdown sent (client sends only hookScore), derive approximate dims
   // so suggestions are calibrated to quality rather than always firing all four.
   const hasDims = scoreBreakdown && (scoreBreakdown.lyricCraft || scoreBreakdown.hookStrength || scoreBreakdown.genreDNA || scoreBreakdown.structure);
+  return { genre, topic, mood, hookScore, scoreBreakdown, genreLabel, gb, outliers, hasDims };
+}
+
+function _intelStage2(c) {
+  const { hookScore, scoreBreakdown, hasDims } = c;
   let lyricCraft, structScore, genreDNA, hookStrength;
   if (hasDims) {
     ({ lyricCraft = 0, structure: structScore = 0, genreDNA = 0, hookStrength = 0 } = scoreBreakdown);
@@ -53,6 +59,11 @@ function buildPromptIntelligence(params) {
   ].sort((a, b) => (a.score / a.max) - (b.score / b.max));
 
   const suggestions = [];
+  return { lyricCraft, structScore, genreDNA, hookStrength, weakest, suggestions };
+}
+
+function _intelStage3(c) {
+  const { genreLabel, lyricCraft, suggestions, hookStrength } = c;
 
   // --- LYRIC CRAFT suggestions ---
   if (lyricCraft < 22) {
@@ -75,6 +86,11 @@ function buildPromptIntelligence(params) {
       tip: `Your hook needs more structural punch. Try the "${randomHookStruct}" approach: ${HOOK_STRUCTURE_NOTES[randomHookStruct]}`,
     });
   }
+  return {};
+}
+
+function _intelStage4(c) {
+  const { genre, genreLabel, structScore, suggestions } = c;
 
   // --- STRUCTURE suggestions ---
   if (structScore < 18) {
@@ -89,6 +105,11 @@ function buildPromptIntelligence(params) {
     ].filter(Boolean);
     if (structTips.length) suggestions.push({ type: 'structure', priority: structScore < 15 ? 1 : 2, tip: structTips[Math.floor(Math.random() * structTips.length)] });
   }
+  return {};
+}
+
+function _intelStage5(c) {
+  const { genreLabel, gb, outliers, genreDNA, suggestions, topic, mood, hookScore } = c;
 
   // --- GENRE DNA suggestions ---
   if (genreDNA < 18) {
@@ -115,8 +136,24 @@ function buildPromptIntelligence(params) {
 
   // Sort by priority, return top 3
   suggestions.sort((a, b) => a.priority - b.priority);
-  const top3 = suggestions.slice(0, 3);
+  return {};
+}
 
+function _intelStage6(c) {
+  const { suggestions } = c;
+  const top3 = suggestions.slice(0, 3);
+  return { top3 };
+}
+
+function buildPromptIntelligence(params) {
+  const c = { params };
+  Object.assign(c, _intelStage1(c));
+  Object.assign(c, _intelStage2(c));
+  _intelStage3(c);
+  _intelStage4(c);
+  _intelStage5(c);
+  Object.assign(c, _intelStage6(c));
+  const { hookScore, genreLabel, weakest, top3 } = c;
   return {
     score: hookScore,
     weakestDimension: weakest[0]?.dim || null,
@@ -125,7 +162,8 @@ function buildPromptIntelligence(params) {
   };
 }
 
-function buildProductionData(genre, substyle) {
+function _prodDataStage1(c) {
+  const { genre, substyle } = c;
   const baseFx = GENRE_FX_PROFILES[genre]  || {};
   // Merge substyle-specific FX overrides on top of genre default. The override
   // is a partial — only listed fields override; everything else inherits.
@@ -146,6 +184,11 @@ function buildProductionData(genre, substyle) {
   }
   const pl  = GENRE_PLUGIN_CHAINS[genre] || {};
   const mst = MASTERING_TARGETS[genre]  || {};
+  return { fx, inheritNote, pl, mst };
+}
+
+function _prodDataStageResult(c) {
+  const { substyle, fx, inheritNote, pl, mst } = c;
   return {
     fxChain: Object.keys(fx).length ? [
       fx.reverb        ? `REVERB: ${fx.reverb}`             : '',
@@ -175,6 +218,12 @@ function buildProductionData(genre, substyle) {
       `NOTES: ${mst.notes || ''}`,
     ].filter(Boolean).join('\n') : '',
   };
+}
+
+function buildProductionData(genre, substyle) {
+  const c = { genre, substyle };
+  Object.assign(c, _prodDataStage1(c));
+  return _prodDataStageResult(c);
 }
 
 const BREATH_TECHNIQUES_10 = [

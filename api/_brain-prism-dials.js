@@ -267,6 +267,15 @@ function buildMetaphorBank() {
 // Roll the metaphor dial. Primary: the active genre's palette (the home
 // vocabulary). ~25% of rolls borrow a cross-genre image for surprise. Falls back
 // to the full bank when the genre has no palette entry. Honours user override.
+function _metaphorDialStage1(c) {
+  const { bank, gk } = c;
+  const home = bank.byGenre[gk] && bank.byGenre[gk].length ? bank.byGenre[gk] : null;
+  const borrow = Math.random() < 0.25 || !home;
+  const pool = borrow ? bank.flat : home;
+  const tok = pickRandom(pool) || bank.flat[0];
+  return { borrow, tok };
+}
+
 function rollMetaphorDial(opts) {
   opts = opts || {};
   if (opts.metaphor) {
@@ -311,10 +320,9 @@ function rollMetaphorDial(opts) {
         directive: 'TOUCHPOINT not THROUGHLINE', borrow: sk, fusionBorrow: true, nod: '' };
     }
   }
-  const home = bank.byGenre[gk] && bank.byGenre[gk].length ? bank.byGenre[gk] : null;
-  const borrow = Math.random() < 0.25 || !home;
-  const pool = borrow ? bank.flat : home;
-  const tok = pickRandom(pool) || bank.flat[0];
+  const c = { opts, bank, gk };
+  Object.assign(c, _metaphorDialStage1(c));
+  const { borrow, tok } = c;
   return {
     token: tok.token, family: tok.family, sentiment: tok.sentiment,
     genres: [tok.genre],

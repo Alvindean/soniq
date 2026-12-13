@@ -8,8 +8,8 @@ const { buildCraftNotes } = require('./_brain-craft-notes');
 // Map a CONCEPT BRIEF → buildSongPrompt. Folds the four dials into existing
 // params (topic / seedLine / dualPerspective / structure / blend) — no new
 // buildSongPrompt param required. extra: { mood?, vocal?, lyricTier?, length?, plan?, isAdmin? }.
-function buildPrismSongPrompt(brief, extra) {
-  extra = extra || {};
+function _prismSongStage1(c) {
+  const { brief, extra } = c;
   const g = (brief && brief.genre) || {};
   const fp = (brief && brief.flip && brief.flip.generatorParams) || {};
   // seedLine force-locks verbatim into every chorus (buildSongPrompt: seedLineNote).
@@ -30,6 +30,11 @@ function buildPrismSongPrompt(brief, extra) {
   // chip and the prompt agree on ONE genre string.
   const displayGenreLabel = (brief && brief.displayGenreLabel)
     || (g.mode === 'fusion' ? g.fusionName : (GENRE_LABELS[g.primary] || g.primary)) || '';
+  return { g, fp, seedLine, mood, vocal, modelTopic, displayGenreLabel };
+}
+
+function _prismSongStage2(c) {
+  const { extra, g, fp, seedLine, mood, vocal, modelTopic } = c;
   const built = buildSongPrompt({
     genre: g.primary || 'pop',
     blend: (g.mode === 'fusion' && g.blend) ? g.blend : {},
@@ -42,6 +47,11 @@ function buildPrismSongPrompt(brief, extra) {
     plan: extra.plan, isAdmin: extra.isAdmin,
     platinum: extra.platinum === true
   });
+  return { built };
+}
+
+function _prismSongStage3(c) {
+  const { brief, g, mood, vocal, displayGenreLabel, built, extra } = c;
   // Surface the brief + the lucky-style meta keys the client reveal UI expects.
   built.meta = Object.assign({}, built.meta, {
     prism: {
@@ -63,6 +73,16 @@ function buildPrismSongPrompt(brief, extra) {
     fusionName: displayGenreLabel, substyle: (built.meta && built.meta.substyle) || ''
   });
   if (built && typeof built.system === 'string') built.system += buildCraftNotes([g.primary, g.secondary], extra.platinum === true);
+  return {};
+}
+
+function buildPrismSongPrompt(brief, extra) {
+  extra = extra || {};
+  const c = { brief, extra };
+  Object.assign(c, _prismSongStage1(c));
+  Object.assign(c, _prismSongStage2(c));
+  _prismSongStage3(c);
+  const { built } = c;
   return built;
 }
 

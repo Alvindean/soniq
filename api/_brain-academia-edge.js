@@ -161,6 +161,17 @@ const EDGE_GENRE_PROFANITY_DEFAULTS = {
   gospel: 'zero', children: 'zero', tvmusical: 'zero', parody: 'low', comedy: 'medium'
 };
 
+function _edgeStage1(c) {
+  const { profanityCeiling } = c;
+  // Profanity register typology — the LLM picks intentionally based on song mood and ceiling.
+  const registerGuide = profanityCeiling === 'high' ?
+    'PROFANITY REGISTER: Full register available. Strong (fuck/motherfucker/shit) is on the table when the line earns it. Sexual frankness welcomed where it serves. Violence/menace imagery earns the bar, not just shocks. Avoid slurs targeting protected classes (race, sexuality, ability, gender) — those don\'t earn anything, they just reveal a writing failure.'
+    : profanityCeiling === 'medium' ?
+    'PROFANITY REGISTER: Moderate register available. Mild (damn/hell/ass) and moderate (shit/bitch) are on the table when the line earns it. Strong profanity (fuck) is reserved for ONE bar per verse maximum — it lands harder when scarce. Sexual frankness allowed at adult-pop ceiling.'
+    : 'PROFANITY REGISTER: Light register only. Mild profanity (damn/hell/ass) is the natural ceiling for this genre. Use sparingly — once per song maximum. The genre\'s power comes from restraint and specificity, not vulgarity. If the line wants to escalate beyond mild, find a more specific image instead.';
+  return { registerGuide };
+}
+
 function buildEdgeNote(edgeMode, lyricTier, genre) {
   if (!edgeMode) return '';
   // Edge has no effect on the radio tier — radio is by definition listener-frictionless
@@ -177,12 +188,9 @@ function buildEdgeNote(edgeMode, lyricTier, genre) {
 - TIER RESPECT: Edge is INTENSITY, not vulgarity. Audience expectation for ${genre} forbids profanity even with edge enabled.
 - This song must feel risked, not safe.`;
   }
-  // Profanity register typology — the LLM picks intentionally based on song mood and ceiling.
-  const registerGuide = profanityCeiling === 'high' ?
-    'PROFANITY REGISTER: Full register available. Strong (fuck/motherfucker/shit) is on the table when the line earns it. Sexual frankness welcomed where it serves. Violence/menace imagery earns the bar, not just shocks. Avoid slurs targeting protected classes (race, sexuality, ability, gender) — those don\'t earn anything, they just reveal a writing failure.'
-    : profanityCeiling === 'medium' ?
-    'PROFANITY REGISTER: Moderate register available. Mild (damn/hell/ass) and moderate (shit/bitch) are on the table when the line earns it. Strong profanity (fuck) is reserved for ONE bar per verse maximum — it lands harder when scarce. Sexual frankness allowed at adult-pop ceiling.'
-    : 'PROFANITY REGISTER: Light register only. Mild profanity (damn/hell/ass) is the natural ceiling for this genre. Use sparingly — once per song maximum. The genre\'s power comes from restraint and specificity, not vulgarity. If the line wants to escalate beyond mild, find a more specific image instead.';
+  const c = { edgeMode, lyricTier, genre, profanityCeiling };
+  Object.assign(c, _edgeStage1(c));
+  const { registerGuide } = c;
   return `
 
 🔥 EDGE MODE — write with teeth:

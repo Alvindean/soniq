@@ -17,7 +17,8 @@ const NUMB_RAGE_GENRES     = new Set(['metal','rock','altrock','punk','pop']);
 const RAGE_SCAT_GENRES     = new Set(['metal','rock','altrock','punk']);
 const MOSH_CALL_GENRES     = new Set(['metal','rock','punk','altrock','hiphop']);
 
-function buildRetroCraftNotes(genreKey) {
+function _retroCraftStage1(c) {
+  const { genreKey } = c;
   const g = String(genreKey || '').toLowerCase();
   const out = [];
   // ── LATE-90s RAP (3) ──
@@ -42,6 +43,11 @@ function buildRetroCraftNotes(genreKey) {
     out.push({ id: 'retro-timbaland', priority: 80, group: null, spine: 'stutter-electronic',
       text: `\n\nTIMBALAND STUTTER-BOUNCE (Timbaland / Missy / Aaliyah → futuristic R&B-pop):\nBuild on a syncopated, hiccupping rhythm with lots of SPACE — the beat stutters and skips, leaving gaps the vocal dances around. Use vocal percussion and mouth-sounds (beatbox clicks, "hee", breaths, tics) as instruments woven into the groove. Off-kilter, minimal, futuristic.\nPRODUCTION LOCK: the SONG PROMPT Full prompt MUST include — "syncopated stutter-bounce beat, vocal percussion, spacious minimal futuristic R&B, hiccup rhythm".` });
   }
+  return { g, out };
+}
+
+function _retroCraftStage2(c) {
+  const { g, out } = c;
   if (NEOSOUL_GROOVE_GENRES.has(g) && Math.random() < 0.22) {
     out.push({ id: 'retro-neosoul-groove', priority: 80, group: 'pocket', spine: 'acoustic-organic',
       text: `\n\nNEO-SOUL ORGANIC GROOVE (D'Angelo "Voodoo" / Erykah Badu / Lauryn Hill):\nSit the whole track in a live, warm, slightly-drunk BEHIND-THE-BEAT pocket — Rhodes piano, jazzy 7th and 9th chords, real drums with human swing and imperfection, fat unhurried bass. The vocal is conversational and lived-in, floating just behind the groove. The looseness IS the feel — nothing quantized or shiny.\nPRODUCTION LOCK: the SONG PROMPT Full prompt MUST include — "neo-soul, live behind-the-beat drunk swing, Rhodes, jazzy 7th and 9th chords, warm organic, unquantized".` });
@@ -59,6 +65,14 @@ function buildRetroCraftNotes(genreKey) {
     out.push({ id: 'retro-mosh-call', priority: 40, group: null, spine: null,
       text: `\n\nBREAKDOWN MOSH-CALL (nu-metal / metalcore / hardcore → rap-metal):\nEngineer one half-time BREAKDOWN section — the tempo drops to a heavy, chugging, palm-muted stomp — with a shouted call-to-action over it ("get up!", "let's go!", "one more time!", a group shout) built to detonate a live pit. Simple, rhythmic, physical; lyrics minimal and percussive. Mark it [Breakdown] / [Half-Time Chug] / [Group Shout].\nPRODUCTION LOCK: the SONG PROMPT Full prompt MUST include — "half-time breakdown, palm-muted chug, group shout, mosh-pit energy".` });
   }
+  return {};
+}
+
+function buildRetroCraftNotes(genreKey) {
+  const c = { genreKey };
+  Object.assign(c, _retroCraftStage1(c));
+  _retroCraftStage2(c);
+  const { out } = c;
   return out;
 }
 

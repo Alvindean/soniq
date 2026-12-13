@@ -218,20 +218,9 @@ const GENRE_MODULATION_PREFS = {
 //    matched to genre and tagged tension vs momentum. Returns '' when the song
 //    should stay in one key: genre fire miss, no bridge/chorus to pivot around,
 //    freestyle bars, or a key-moving hookStyle already owns the lift.
-function buildModulationNote({ genre, mood, structStr, key, hookStyle, freestyleMode, mode = 'auto' } = {}) {
-  if (freestyleMode) return '';                                  // bars-only, no choruses to lift
-  const hs = String(hookStyle || '');
-  if (/Final-Chorus Key Change|Octave Jump/i.test(hs)) return ''; // hook already owns the key move — don't double-stack
-
-  const m = String(mode || 'auto');
-  if (m === 'off') return '';
-  const prefs = GENRE_MODULATION_PREFS[genre] || { fire:0.20, pool:['Relative Shift','Step-Up Truck-Driver','Pivot-Chord Lift'] };
-  if (m !== 'on' && Math.random() > prefs.fire) return '';        // auto: respect genre frequency
-
-  const ss = String(structStr || '');
-  const hasBridge = /bridge/i.test(ss);
-  const hasChorus = /chorus|hook|refrain/i.test(ss);
-  if (!hasBridge && !hasChorus) return '';                        // nothing to pivot around
+function _modulationStage1(c) {
+  const { prefs, hasBridge, mood } = c;
+                        // nothing to pivot around
 
   // Genre-locked candidate set — no cross-genre surprise (a gospel song must
   // never roll a down-modulation). Drop bridge moves when the song has no
@@ -258,8 +247,33 @@ function buildModulationNote({ genre, mood, structStr, key, hookStyle, freestyle
   for (let i = 0; i < cand.length; i++) { _r -= weights[i]; if (_r <= 0) { _ma = cand[i]; break; } }
 
   const jobLabel = _ma.job === 'both' ? 'TENSION + MOMENTUM' : _ma.job.toUpperCase();
-  const keyLine = key ? ` Home key for this song: ${key} — work the move relative to it.` : '';
+  return { _ma, jobLabel };
+}
 
+function _modulationStage2(c) {
+  const { key } = c;
+  const keyLine = key ? ` Home key for this song: ${key} — work the move relative to it.` : '';
+  return { keyLine };
+}
+
+function buildModulationNote({ genre, mood, structStr, key, hookStyle, freestyleMode, mode = 'auto' } = {}) {
+  if (freestyleMode) return '';                                  // bars-only, no choruses to lift
+  const hs = String(hookStyle || '');
+  if (/Final-Chorus Key Change|Octave Jump/i.test(hs)) return ''; // hook already owns the key move — don't double-stack
+
+  const m = String(mode || 'auto');
+  if (m === 'off') return '';
+  const prefs = GENRE_MODULATION_PREFS[genre] || { fire:0.20, pool:['Relative Shift','Step-Up Truck-Driver','Pivot-Chord Lift'] };
+  if (m !== 'on' && Math.random() > prefs.fire) return '';        // auto: respect genre frequency
+
+  const ss = String(structStr || '');
+  const hasBridge = /bridge/i.test(ss);
+  const hasChorus = /chorus|hook|refrain/i.test(ss);
+  if (!hasBridge && !hasChorus) return '';
+  const c = { genre, mood, structStr, key, hookStyle, freestyleMode, mode, prefs, hasBridge };
+  Object.assign(c, _modulationStage1(c));
+  Object.assign(c, _modulationStage2(c));
+  const { _ma, jobLabel, keyLine } = c;
   return `\n\n🎚️ MODULATION OPPORTUNITY — "${_ma.name}" (${jobLabel}) [${GENRE_LABELS[genre] || genre}]:
 ${_ma.move}.
 WHERE: ${_ma.where}.

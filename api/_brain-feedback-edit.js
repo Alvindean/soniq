@@ -28,10 +28,8 @@ const FEEDBACK_DIMENSIONS = {
   suno_readiness:   { label: 'Suno Readiness',   desc: 'Are section tags correct? Are any lines too long for natural delivery? Is the style prompt optimized for this genre?' }
 };
 
-function buildFeedbackPrompt(lyrics, genre, topic) {
-  lyrics = sanitizeInput(lyrics || '', 8000);
-  genre = sanitizeInput(genre || '', 50);
-  topic = sanitizeInput(topic || '', 300);
+function _feedbackStage1(c) {
+  const { genre } = c;
   const genreData = GENRE_BIBLE[genre] || {};
   const genreDNA = genreData.dna || 'No genre-specific rules available.';
   const genreKeys = genreData.keys ? genreData.keys.join('\n- ') : 'None';
@@ -40,8 +38,11 @@ function buildFeedbackPrompt(lyrics, genre, topic) {
   const genreLabel = GENRE_LABELS[genre] || genre;
 
   const system = 'You are Soniq\'s AI Feedback Coach — a world-class music producer, songwriter, and A&R consultant. Give honest, specific, actionable feedback. Name actual lines. Be direct. Do not flatter. A songwriter must be able to act on every note.';
+  return { genreDNA, genreKeys, genreStructure, genreVocables, genreLabel, system };
+}
 
-  const prompt = `You are analyzing ${genreLabel} song lyrics${topic ? ` about "${topic}"` : ''}. Use your full knowledge of this genre's rules to give expert feedback.
+function _feedbackText2_1({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) {
+  return `You are analyzing ${genreLabel} song lyrics${topic ? ` about "${topic}"` : ''}. Use your full knowledge of this genre's rules to give expert feedback.
 
 You are Soniq's AI Feedback Coach — a world-class music producer, songwriter, and A&R consultant who has worked across every genre. You give honest, specific, actionable feedback. You do not flatter. You identify what is working, what is not, and exactly how to fix it.
 
@@ -75,19 +76,40 @@ OVERALL VERDICT:
 After the 9 dimensions, give:
 - STRONGEST MOMENT: The single best line or section in the song, and why it works
 - WEAKEST MOMENT: The single weakest line or section, with a specific rewrite
-- ONE PRIORITY FIX: If the writer could only fix one thing before recording this song, what is it?
+`;
+}
+
+function _feedbackText2_2({ genre }) {
+  return `- ONE PRIORITY FIX: If the writer could only fix one thing before recording this song, what is it?
 - GENRE VERDICT: Does this song belong in ${genre || 'its genre'}? What one production note would make it land harder?
 - SUNO V6 SECTION EDITS: 1-3 fixes the writer can apply to the EXISTING track with Suno v6's section edit instead of regenerating (a changed word or line, a delivery change, an instrument or energy change, a voice that drifted in a duet). Write each as one ready-to-paste line in exactly this form: "In the [Section], [change]. Leave every other section exactly as it is."
 
 FORMAT: Use the exact dimension labels above as headers. Be direct. Be specific. Name the actual lines. A songwriter should be able to act on every note you give.`;
+}
 
+function _feedbackStage2(c) {
+  const { lyrics, genre, topic, genreDNA, genreKeys, genreStructure, genreVocables, genreLabel } = c;
+
+  const prompt = (_feedbackText2_1({ genreLabel, topic, genre, genreDNA, genreStructure, genreKeys, genreVocables, lyrics }) + _feedbackText2_2({ genre }));
+  return { prompt };
+}
+
+function buildFeedbackPrompt(lyrics, genre, topic) {
+  lyrics = sanitizeInput(lyrics || '', 8000);
+  genre = sanitizeInput(genre || '', 50);
+  topic = sanitizeInput(topic || '', 300);
+  const c = { lyrics, genre, topic };
+  Object.assign(c, _feedbackStage1(c));
+  Object.assign(c, _feedbackStage2(c));
+  const { system, prompt } = c;
   return { prompt, system };
 }
 
 // ── Editor Prompt Builder ─────────────────────────────────────────────────────
 // Builds a context-rich edit prompt using GENRE_BIBLE DNA + full song metadata.
 // Called by stream.js action='edit' — gives the editor access to the full bible.
-function buildEditPrompt(p) {
+function _editStage1(c) {
+  const { p } = c;
   const genre  = p.genre  || 'pop';
   const gb     = GENRE_BIBLE[genre] || GENRE_BIBLE.pop || {};
   const mtb    = MUSIC_THEORY_BIBLE || {};
@@ -109,6 +131,11 @@ function buildEditPrompt(p) {
   const outliers = (gb.outliers || [])
     .map(o => `• ${o.song}: ${o.rule} → ${o.result}`)
     .join('\n');
+  return { genre, gb, scales, genreProgs, genreKeys, outliers };
+}
+
+function _editStage2(c) {
+  const { p, genre } = c;
 
   // Song context block
   const ctx = [
@@ -122,6 +149,11 @@ function buildEditPrompt(p) {
     p.theoryAnalysis && `Theory Notes: ${p.theoryAnalysis}`,
     p.verdict        && `Current Quality Assessment: ${p.verdict}`,
   ].filter(Boolean).join('\n');
+  return { ctx };
+}
+
+function _editStage3(c) {
+  const { genre, gb, scales, genreProgs, genreKeys, outliers } = c;
 
   const system = `You are SONIQ's master lyric editor — a world-class songwriter, music producer, and A&R consultant.
 
@@ -143,6 +175,11 @@ NORM-BREAKERS (songs that broke the rules and won):
 ${outliers || 'None documented'}
 
 YOUR JOB: Apply ONLY the requested edit. Honor the genre DNA above. Preserve the song's voice, theme, and emotional arc. Return ONLY the complete revised lyrics with [Section] tags — no commentary, no explanation.`;
+  return { system };
+}
+
+function _editStage4(c) {
+  const { p, genre, ctx } = c;
 
   // Lyric craft toolkit — applies to revise/edit flow too. If the edit
   // instruction is a craft-level rewrite (make hook punchier, deeper verse,
@@ -163,7 +200,16 @@ EDIT INSTRUCTION: "${p.instruction}"
 
 CURRENT LYRICS:
 ${p.lyrics}${craftNote}${speedGearsNote}${lyricTierNote}${academicNote}${edgeNote}${regionNote}${velocityNote}${buildCraftFirewallNote()}${buildMetaphorBalanceNote()}${buildMetaphorPaletteNote(genre)}`;
+  return { prompt };
+}
 
+function buildEditPrompt(p) {
+  const c = { p };
+  Object.assign(c, _editStage1(c));
+  Object.assign(c, _editStage2(c));
+  Object.assign(c, _editStage3(c));
+  Object.assign(c, _editStage4(c));
+  const { system, prompt } = c;
   return { prompt, system };
 }
 

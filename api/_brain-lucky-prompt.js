@@ -32,7 +32,8 @@ const { SAMPLE_HOOK_DIRECTIVE, buildProducerTemplateNote } = require('./_brain-r
 const { buildSingerNotesInstruction } = require('./_brain-intelligence-breath');
 const { SUBJECT_SEED } = require('./_brain-prism-dials');
 
-function buildLuckyPrompt(params) {
+function _luckyStage1(c) {
+  const { params } = c;
   const keys = Object.keys(FUSION_DATA);
   const rawG1 = params && params.g1 ? sanitizeInput(params.g1, 50) : null;
   const rawG2 = params && params.g2 ? sanitizeInput(params.g2, 50) : null;
@@ -59,6 +60,11 @@ function buildLuckyPrompt(params) {
   const platinum  = !!(params && params.platinum);
   const length    = (params && params.length) ? sanitizeInput(params.length, 20) : 'medium';
   const structStr = STRUCTURES[structure] || STRUCTURES.standard;
+  return { g1, g2, fd, topic, mood, structure, vocal, platinum, length, structStr };
+}
+
+function _luckyStage2(c) {
+  const { length, params, g1, mood, g2, topic } = c;
   const lengthBudgetNote = buildLengthBudgetNote(length);
   const adlibNote = buildAdlibNote(g1, mood, params.substyle);
   // Fusion craft: primary genre (g1) gets the full flow+signature+era treatment;
@@ -85,6 +91,11 @@ function buildLuckyPrompt(params) {
     autoMode: !params.vocalDescriptors || params.vocalDescriptors.autoMode === true,
   });
   const luckyVocalDescriptorNote = buildVocalDescriptorNote(_luckyVocalDescStack);
+  return { lengthBudgetNote, adlibNote, blendCraftNote, vocalStackNote, luckyVocalDescriptorNote };
+}
+
+function _luckyStage3(c) {
+  const { params, g1, mood, topic, g2, structure } = c;
   // Lever #9 — loop-anchor system for Lucky (mirrors Writer integration).
   // Same gating: empty/invalid phrase → empty note → zero-op injection.
   // Uses g1 (primary fusion genre) so transform selection lands in a genre
@@ -111,6 +122,11 @@ function buildLuckyPrompt(params) {
   const lyricCraftNote = buildLyricCraftNote(g1, mood, topic, params.substyle || '', g2 || '');
   const speedGearsNote = buildSpeedGearsNote(g1, mood, topic, structure === 'gear_shift_escalation');
   const lyricTierNote = buildLyricTierNote(g1, params.lyricTier);
+  return { luckyLoopAnchorNote, luckySurpriseNote, lyricCraftNote, speedGearsNote, lyricTierNote };
+}
+
+function _luckyStage4(c) {
+  const { params, g1, g2, mood } = c;
   const velocityNote = buildEmotionalVelocityNote(g1, params.emotionalVelocity);
   const academicNote = buildAcademicFrameworkNote(g1, params.era);
   // Lucky uses primary genre's profanity ceiling (g1 is the lead in fusion)
@@ -135,6 +151,11 @@ function buildLuckyPrompt(params) {
     ? _userPunchlineCraft
     : (_luckyShouldAutoCraft ? [pickRandom(luckyAutoCraftPool), pickRandom(luckyAutoCraftPool)].filter((v,i,a)=>a.indexOf(v)===i) : []);
   const punchlineCraftNote = buildPunchlineCraftNote(luckyPunchlineCraft, mood, params && params.lyricTier, { explicit: _userPunchlineCraft.length > 0 });
+  return { velocityNote, academicNote, edgeNote, regionNote, _g1Think, _g2Think, punchlineCraftNote };
+}
+
+function _luckyStage5(c) {
+  const { params, g1, g2, _g1Think, _g2Think } = c;
 
   // ── Substyle auto-pick for Lucky ───────────────────────────────────────
   // When the primary or secondary genre has SUBSTYLE coverage, pick one
@@ -158,6 +179,11 @@ function buildLuckyPrompt(params) {
       luckySubstyleSource = g2;
     }
   }
+  return { luckySubstyle, luckySubstyleSource };
+}
+
+function _luckyStage6(c) {
+  const { luckySubstyle, luckySubstyleSource, g1, g2, params, _g1Think, _g2Think } = c;
   // Resolve substyle-specific DNA + production tag if the pick is registered
   const luckySubstyleNote = luckySubstyle && SUBSTYLE_NOTES[luckySubstyle]
     ? `\n\nSUBSTYLE LOCK — ${luckySubstyle} (from ${luckySubstyleSource}):\n${SUBSTYLE_NOTES[luckySubstyle]}`
@@ -184,6 +210,11 @@ function buildLuckyPrompt(params) {
   const _userViralMode = !!(params && params.viralMode);
   const _bothViralGenres = VIRAL_GENRE_WHITELIST.has(_g1Think) && VIRAL_GENRE_WHITELIST.has(_g2Think);
   const _eitherViralGenre = VIRAL_GENRE_WHITELIST.has(_g1Think) || VIRAL_GENRE_WHITELIST.has(_g2Think);
+  return { luckySubstyleNote, luckySubstyleSunoLock, crossoverNote, _userViralMode, _bothViralGenres, _eitherViralGenre };
+}
+
+function _luckyStage7(c) {
+  const { params, _userViralMode, _eitherViralGenre, _bothViralGenres } = c;
   const _viralTierOk = !params.lyricTier || params.lyricTier === 'radio' || params.lyricTier === 'street';
   const _userViralEligible = _userViralMode && _eitherViralGenre;
   const _autoViralEligible = _bothViralGenres && _viralTierOk && Math.random() < 0.25;
@@ -209,6 +240,11 @@ function buildLuckyPrompt(params) {
   const _userProducer = params && params.producerTemplate ? sanitizeInput(params.producerTemplate, 60) : '';
   const luckyProducerTemplate = _userProducer && PRODUCER_TEMPLATES[_userProducer] ? _userProducer : '';
   const luckyProducerNote = buildProducerTemplateNote(luckyProducerTemplate);
+  return { luckyViralLock, luckySampleHookLock, luckyProducerNote };
+}
+
+function _luckyStage8(c) {
+  const { g1, g2, params, mood } = c;
 
   // Outlier injection
   const o1 = GENRE_BIBLE[g1]?.outliers;
@@ -234,6 +270,10 @@ function buildLuckyPrompt(params) {
   const _g2Norm = _normalizeGenreKey(g2);
   const _luckyProdGenre = GENRE_FX_PROFILES[_g1Norm] ? _g1Norm : (GENRE_FX_PROFILES[_g2Norm] ? _g2Norm : _g1Norm);
   const luckyProductionNote = buildProductionNote(_luckyProdGenre, mood, params && params.aggression, params && params.lyricTier);
+  return { outlierNote, system, luckyProductionNote };
+}
+
+function _luckyStage9(c) {
 
   // Wave 4r — Lucky previously received neither the point-of-entry lens nor the
   // banned-openings list (both were song-path-only), leaving the small-hours
@@ -242,8 +282,11 @@ function buildLuckyPrompt(params) {
   const luckyOpeningNote = _luckyStaging.openingNote;
   const luckySettingNote = _luckyStaging.settingNote;
   const luckyContinuityNote = buildContinuityNote();
+  return { luckyOpeningNote, luckySettingNote, luckyContinuityNote };
+}
 
-  const prompt = `Write a complete ${g1} × ${g2} fusion song at the highest possible level of craft.
+function _luckyText10_1({ g1, g2, fd, topic, mood, vocal, structStr, structure, outlierNote, luckySubstyleNote, luckySubstyleSunoLock, crossoverNote, luckyProducerNote, luckyViralLock, luckySampleHookLock, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, punchlineCraftNote, luckyOpeningNote, luckySettingNote, luckyContinuityNote, lengthBudgetNote, platinum, adlibNote, blendCraftNote, luckyProductionNote }) {
+  return `Write a complete ${g1} × ${g2} fusion song at the highest possible level of craft.
 ${buildCraftFirewallNote()}${buildMetaphorBalanceNote()}${buildMetaphorPaletteNote(g1, g2)}
 
 Fusion style: ${fd?.name || g1 + ' × ' + g2}. Blend both genres authentically.
@@ -277,7 +320,11 @@ TYPE 1 — STRUCTURE (own line, opens every section): [Verse 1] · [Chorus] · [
 TYPE 2 — DELIVERY (own line before affected lyric): [Whispered] · [Spoken] · [Falsetto] · [Screamed]
 TYPE 3 — PRODUCTION DNA (inline inside sections, ≥1 per Chorus): [Build] · [Drop] · [Swell] · [Choir] · [808 Bass] · [Steel Guitar]
 PARENTHESES () = ad-libs only — never structural. Every word must earn its place.
-HIT CRAFT SHAPE: the LAST [Chorus] changes ONE word in its key line; the chorus holds one line sung straight to a specific "you" (write it first); the title is the chorus's first or last line; a verse-1 image returns in the bridge; the final lyric line echoes Verse 1's first line, turned.]
+`;
+}
+
+function _luckyText10_2() {
+  return `HIT CRAFT SHAPE: the LAST [Chorus] changes ONE word in its key line; the chorus holds one line sung straight to a specific "you" (write it first); the title is the chorus's first or last line; a verse-1 image returns in the bridge; the final lyric line echoes Verse 1's first line, turned.]
 
 SONG PROMPT:
 ⚠️ SUNO COMPLIANCE — MANDATORY: ZERO artist names, band names, or "[Name] style" references. Suno rejects prompts that name artists. If a PRODUCTION LOCK above contains any artist name, STRIP IT and replace with era/region/technique/vocal-quality descriptors. Also: never write bare "live" for real instruments (Suno hears a LIVE AUDIENCE + arena reverb) — use "real/organic/acoustic/session" (e.g. real drums); reserve "crowd/live audience/crowd chant" for intentional crowd sound.
@@ -311,7 +358,11 @@ DOPAMINE MAP:
 1. [First peak · what happens · why it works]
 2. [Second peak]
 3. [Third peak]
+`;
+}
 
+function _luckyText10_3({ vocalStackNote, luckyLoopAnchorNote, luckyVocalDescriptorNote, luckySurpriseNote, g1 }) {
+  return `
 DIRECTOR NOTES:
 1. [Production decision specific to THIS song]
 2. [tip 2]
@@ -330,7 +381,28 @@ VISUAL PROMPT:
 
 VIDEO PROMPT:
 [Write a single ready-to-paste video concept for Sora, Runway or Kling. ONE sentence: setting, visual action, camera movement, color grade, mood. Under 200 chars.]${buildSingerNotesInstruction(g1, g1==='hiphop')}`;
+}
 
+function _luckyStage10(c) {
+  const { g1, g2, fd, topic, mood, structure, vocal, platinum, structStr, lengthBudgetNote, adlibNote, blendCraftNote, vocalStackNote, luckyVocalDescriptorNote, luckyLoopAnchorNote, luckySurpriseNote, lyricCraftNote, speedGearsNote, lyricTierNote, velocityNote, academicNote, edgeNote, regionNote, punchlineCraftNote, luckySubstyleNote, luckySubstyleSunoLock, crossoverNote, luckyViralLock, luckySampleHookLock, luckyProducerNote, outlierNote, luckyProductionNote, luckyOpeningNote, luckySettingNote, luckyContinuityNote } = c;
+
+  const prompt = (_luckyText10_1({ g1, g2, fd, topic, mood, vocal, structStr, structure, outlierNote, luckySubstyleNote, luckySubstyleSunoLock, crossoverNote, luckyProducerNote, luckyViralLock, luckySampleHookLock, lyricCraftNote, speedGearsNote, lyricTierNote, academicNote, edgeNote, regionNote, velocityNote, punchlineCraftNote, luckyOpeningNote, luckySettingNote, luckyContinuityNote, lengthBudgetNote, platinum, adlibNote, blendCraftNote, luckyProductionNote }) + _luckyText10_2() + _luckyText10_3({ vocalStackNote, luckyLoopAnchorNote, luckyVocalDescriptorNote, luckySurpriseNote, g1 }));
+  return { prompt };
+}
+
+function buildLuckyPrompt(params) {
+  const c = { params };
+  Object.assign(c, _luckyStage1(c));
+  Object.assign(c, _luckyStage2(c));
+  Object.assign(c, _luckyStage3(c));
+  Object.assign(c, _luckyStage4(c));
+  Object.assign(c, _luckyStage5(c));
+  Object.assign(c, _luckyStage6(c));
+  Object.assign(c, _luckyStage7(c));
+  Object.assign(c, _luckyStage8(c));
+  Object.assign(c, _luckyStage9(c));
+  Object.assign(c, _luckyStage10(c));
+  const { g1, g2, fd, topic, mood, structure, vocal, luckySubstyle, system, prompt } = c;
   return {
     system,
     prompt,

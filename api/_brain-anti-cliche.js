@@ -29,8 +29,12 @@ const CLICHE_RHYME_CHAINS = [
   ['world', 'girl', 'curl', 'pearl', 'swirl', 'twirl']
 ];
 
-function buildAntiClicheNote() {
+function _antiClicheStage1() {
   const chains = CLICHE_RHYME_CHAINS.map(c => c.map(w => `"${w}"`).join('/')).join(' · ');
+  return { chains };
+}
+
+function _antiClicheText1({ chains }) {
   return `
 
 ⚠️ ANTI-CLICHE SYSTEM (MANDATORY — THIS IS WHAT SEPARATES AMATEUR AI LYRICS FROM REAL SONGWRITING):
@@ -65,7 +69,11 @@ RHYME CHAIN RULES:
 
 ═══════════════════════════════════════════════════
 PART B — CLICHE PHRASES: FLIP OR HOMAGE-AND-SUBVERT
-═══════════════════════════════════════════════════
+`;
+}
+
+function _antiClicheText2() {
+  return `═══════════════════════════════════════════════════
 Beyond rhyme chains, common lyrical cliches include whole phrases and images:
 "heart on my sleeve", "dancing in the rain", "shooting star", "ride or die",
 "through thick and thin", "the one that got away", "against all odds",
@@ -99,7 +107,11 @@ original so the listener catches the reference, then twist the finish.
 ✓ FLIP:   "the odds weren't against me, I just bet them down to nothing"
 
 OPTION 2 — HOMAGE-AND-SUBVERT (call out the cliche, then break it)
-Name the cliche out loud inside the lyric — signal to the listener that YOU
+`;
+}
+
+function _antiClicheText3() {
+  return `Name the cliche out loud inside the lyric — signal to the listener that YOU
 know it's a cliche — then immediately subvert it. This works because the
 listener feels included in the joke instead of patronized by it.
 
@@ -126,12 +138,17 @@ THE RULES (PART B):
 THE TEST: After writing a line, ask "could this line appear unchanged in any other song in this genre written in the last 20 years?" If yes, flip it or cut it.`;
 }
 
+function buildAntiClicheNote() {
+  const { chains } = _antiClicheStage1();
+  return (_antiClicheText1({ chains }) + _antiClicheText2() + _antiClicheText3());
+}
+
 // ============ CRAFT VOCABULARY FIREWALL ============
 // Prevents technique names used in the prompt from bleeding into the actual
 // lyrics. This is a single source of truth wired into all 5 prompt builders
 // (song, lucky, rap lab, variant, edit). Expand the BANNED_WORDS list any
 // time a new dimension or pill is added.
-function buildCraftFirewallNote() {
+function _firewallStage1() {
   const BANNED = [
     // Rhyme architecture
     '"internal"','"multi-syllabic"','"multisyllabic"','"end-only"','"end rhyme"','"chain rhyme"','"mosaic rhyme"','"slant rhyme"','"rhyme scheme"','"rhyme architecture"',
@@ -152,6 +169,10 @@ function buildCraftFirewallNote() {
     // Anti-cliche system itself
     '"anti-cliche"','"cliche rhyme"','"rhyme chain"','"flip the cliche"'
   ];
+  return { BANNED };
+}
+
+function _firewallText1({ BANNED }) {
   return `
 
 🚫 CRAFT VOCABULARY FIREWALL — ABSOLUTE RULE (ENFORCE ON EVERY LINE):
@@ -186,7 +207,11 @@ FORBIDDEN VERBATIM (unless song is explicitly about this artist):
 • "shmoney" / "shmoney dance" — Bobby Shmurda
 • "esketit" / "ooh esketit" — Lil Pump
 • "issa knife" / "issa" — 21 Savage
-• "we the best" / "another one" — DJ Khaled
+`;
+}
+
+function _firewallText2() {
+  return `• "we the best" / "another one" — DJ Khaled
 • "young moolah baby" — Lil Wayne / YMCMB
 • "rich gang" — Birdman / Cash Money
 • "okurr" / "okurrr" — Cardi B
@@ -197,6 +222,11 @@ FORBIDDEN VERBATIM (unless song is explicitly about this artist):
 WHY: These phrases function as artists' LIVING TRADEMARKS — using them in an unrelated song is the lyric equivalent of citing a competitor's brand name. Reference them in PROSE describing a genre's lineage (e.g. ad-lib reference lists, vocab register descriptions) — but NEVER copy them into lyric output of an unrelated song.
 
 THE TEST: After writing each line, ask "is this phrase associated with one specific artist's brand?" If yes and the song isn't about that artist, rewrite with original phrasing that captures the same energy.`;
+}
+
+function buildCraftFirewallNote() {
+  const { BANNED } = _firewallStage1();
+  return (_firewallText1({ BANNED }) + _firewallText2());
 }
 
 module.exports = { buildAntiClicheNote, buildCraftFirewallNote };

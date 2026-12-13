@@ -235,10 +235,8 @@ const LYRIC_TIER_SUNO_MODIFIERS = {
 // Compose the production note injected into the LLM prompt. Genre-authentic,
 // mood-overlaid, aggression-overlaid (hip-hop), tier-overlaid. Returns '' if
 // no FX/mastering data exists for the genre (defensive fallback).
-function buildProductionNote(genre, mood, aggression, lyricTier, opts = {}) {
-  const fx = GENRE_FX_PROFILES[genre] || {};
-  const mst = MASTERING_TARGETS[genre] || {};
-  if (!fx.reverb && !mst.lufs) return '';
+function _prodNoteStage1(c) {
+  const { mood, aggression, genre, lyricTier } = c;
 
   // Word-boundary match — handles multi-select moods like "Emotional + Hopeful"
   // and case variants. Pick first match to keep the overlay block focused.
@@ -265,6 +263,11 @@ function buildProductionNote(genre, mood, aggression, lyricTier, opts = {}) {
 
   const tierKey = String(lyricTier || '').trim().toLowerCase();
   const tierOverlay = TIER_PRODUCTION_OVERLAYS[tierKey];
+  return { moodKey, moodOverlay, aggrKey, aggrOverlay, tierKey, tierOverlay };
+}
+
+function _prodNoteStage2(c) {
+  const { moodKey, moodOverlay, aggrKey, aggrOverlay, tierKey, tierOverlay, genre, mood, opts } = c;
 
   const fmtOverlay = (label, obj) =>
     `${label}: ${Object.entries(obj).map(([k, v]) => `${k} = ${v}`).join(' · ')}`;
@@ -280,7 +283,17 @@ function buildProductionNote(genre, mood, aggression, lyricTier, opts = {}) {
     genre, mood, substyle: opts.substyle, bpm: opts.bpm, tropicalPop: opts.tropicalPop,
     mode: (opts.tresillo || 'auto'), vocalRide: (opts.tresilloVocal || 'auto'),
   });
+  return { overlays, tresilloNote };
+}
 
+function buildProductionNote(genre, mood, aggression, lyricTier, opts = {}) {
+  const fx = GENRE_FX_PROFILES[genre] || {};
+  const mst = MASTERING_TARGETS[genre] || {};
+  if (!fx.reverb && !mst.lufs) return '';
+  const c = { genre, mood, aggression, lyricTier, opts, fx, mst };
+  Object.assign(c, _prodNoteStage1(c));
+  Object.assign(c, _prodNoteStage2(c));
+  const { overlays, tresilloNote } = c;
   return `\n\n🎛️ PRODUCTION DNA — fold this concrete vocabulary into the SONG PROMPT "Texture" line and the PRODUCTION BRIEF blocks. Generic descriptors ("warm production") are not enough — Suno needs specific FX choices to produce the right sound:
 • REVERB: ${fx.reverb || 'medium hall'}
 • DELAY: ${fx.delay || '1/4 note'}
