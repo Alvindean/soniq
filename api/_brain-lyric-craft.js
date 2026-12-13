@@ -72,8 +72,8 @@ const LYRIC_CRAFT_UNIVERSAL = {
 
   anaphora: {
     label: 'ANAPHORA',
-    short: `Repeat the SAME syntactic frame at the start of consecutive lines, varying only the payload. The repetition compounds the meaning — each iteration raises the stakes or deepens the theme. Hip-hop: "So much ice on the watch, I'm watching time freeze / So much game in my DNA, I'm starting my own league / So much dick in your girl, we look like Siamese twins" — "So much X" carries three escalating boasts. Jay-Z "Big Pimpin'" anaphora-on-greed. Future "Mask Off" anaphora-on-substance. Kendrick "DNA" anaphora-on-identity. Gospel: "So much glory / so much grace / so much mercy" — anaphora compounds praise. Country list-songs: "There's a tear in my beer, there's a hole in my heart, there's a song on the jukebox no one's playing" — anaphora compounds loss. Folk: Springsteen "Born in the U.S.A." chorus anaphora. Blues: classic AAB structure IS anaphora at line level (line 1 = line 2, then turn). Rock: U2 "One love, one blood, one life." Pop: Taylor Swift "All Too Well" anaphora compounds memory. The craft is choosing the FRAME that's frictionless enough to repeat 3+ times but RICH enough that each repetition can carry a different payload. CRAFT TEST: if the frame feels mechanical by the third repetition, the frame was wrong. Pick a frame that gets STRONGER with repetition, not weaker.`,
-    genres: 'all'
+    short: `Same word or phrase opens consecutive lines — cumulative rhetorical power. Each repeat adds weight; the final line must be the most powerful. Limit 3-5 repetitions. Use in gospel declarations, folk protest, hip-hop verse-builds, pop bridge climaxes, R&B vamps.`,
+    genres: ['gospel','folk','hiphop','pop','country','rnb','neosoul','blues','rock','altrock']
   },
 
   metaphor: {
@@ -145,11 +145,6 @@ const LYRIC_CRAFT_UNIVERSAL = {
     genres: 'all'
   },
 
-  anaphora: {
-    label: 'ANAPHORA',
-    short: `Same word or phrase opens consecutive lines — cumulative rhetorical power. Each repeat adds weight; the final line must be the most powerful. Limit 3-5 repetitions. Use in gospel declarations, folk protest, hip-hop verse-builds, pop bridge climaxes, R&B vamps.`,
-    genres: ['gospel','folk','hiphop','pop','country','rnb','neosoul','blues','rock','altrock']
-  },
 
   epistrophe: {
     label: 'EPISTROPHE',

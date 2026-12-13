@@ -72,7 +72,6 @@ const MUSIC_THEORY_BIBLE={
     afrobeats:['Dorian','Major Pentatonic','Mixolydian'],
     punk:     ['Major (Ionian)','Natural Minor (Aeolian)','Major Pentatonic'],
     kpop:     ['Major (Ionian)','Natural Minor (Aeolian)','Dorian'],
-    neosoul:  ['Dorian','Mixolydian','Minor Pentatonic','Blues Scale'],
   },
 
   progressions:{
