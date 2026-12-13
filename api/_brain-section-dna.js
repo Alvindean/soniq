@@ -1,0 +1,400 @@
+// SONIQ Brain — Genre section DNA. (A part of _brain.js, which exports everything.)
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENRE SECTION DNA
+// Per-genre data for bridge harmony, weighted archetype preferences,
+// counter-melody role, real song references, outro + verse-2 tendencies.
+//
+// Selection logic (pickWeightedArchetype):
+//   70% chance → pick from genre's preferred list (weighted toward first)
+//   30% chance → pick from full pool (true surprise)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const GENRE_SECTION_DNA = {
+  pop: {
+    bridge: {
+      harmonic: '♭VI → ♭VII → I (borrowed minor lift) or iv → ♭VII for tension. Often +2 semitone key change before final chorus — the "pop uplift." Adds 1-2 chords not heard in verse or chorus.',
+      counter: 'Strings or synth pad takes the melodic lead while the vocal strips back to its most vulnerable register.',
+      preferred_bridge: ['Emotional Reversal', 'Confessional Drop', 'Escalation Climb', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Crowd Takeover', 'Spiral Vamp', 'Callback Resolution'],
+      preferred_verse2: ['Deeper Specific', 'Consequence', 'Zoom Out'],
+      preferred_prechorus: ['Tension Ramp', 'Lyric Elevator', 'Whisper to Roar', 'Question Drop'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Breath and Reset'],
+      examples: '"Someone Like You" (Adele) — bridge strips to voice + piano, deceptive cadence V→vi, most vulnerable moment. "Rolling in the Deep" — bridge builds over ♭VI→♭VII then modulates up. "Bad Guy" (Billie Eilish) — bridge near-silence then explosion back.',
+    },
+  },
+  hiphop: {
+    bridge: {
+      harmonic: 'Melodic bridge over i minor or ♭VII for emotional lift. Sung bridge: maj7 or 9 extensions contrast the harder verse chords. Rapped bridge: strip to kick+808 only, same loop. Beat switch = move to a completely new key/tempo area.',
+      counter: 'Producer melody or vocal sample carries the bridge — the MC steps back. The beat IS the bridge instrument.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Left-Turn Narrative', 'Confessional Drop', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Cold Stop', 'Counter-Melody Ascent', 'Crowd Takeover'],
+      preferred_verse2: ['Antagonist Voice', 'Time Jump', 'Deeper Specific', 'Consequence'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Drop Groove', 'Punchy Counter-Statement', 'Ad-Lib Showcase'],
+      examples: '"All Falls Down" (Kanye) — sung emotional bridge over soft piano completely contrasts rapped verses. "HUMBLE." (Kendrick) — bridge strips to near-silence before final verse explosion. "DNA." (Kendrick) — bridge is a full beat switch into different key area.',
+    },
+  },
+  rnb: {
+    bridge: {
+      harmonic: 'Half-time feel: drums drop to half-time, harmony gets extended (maj9, min11). ♭VII → IV → I or sustained vamp on IV. Modulate up 2-3 semitones for the falsetto peak.',
+      counter: 'Background vocal harmonies thicken during the bridge — they become the texture, not the lead.',
+      preferred_bridge: ['Pre-Outro Vamp Build', 'Confessional Drop', 'Emotional Reversal', 'Escalation Climb'],
+      preferred_outro: ['Spiral Vamp', 'Crowd Takeover', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Consequence', 'Zoom Out', 'Deeper Specific'],
+      preferred_prechorus: ['Lyric Elevator', 'Harmonic Pivot', 'Whisper to Roar'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"Untitled (How Does It Feel)" (D\'Angelo) — bridge is pure vocal improv over minimal chord. "The Weekend" (SZA) — bridge modulates up + falsetto peak. "Crazy in Love" — bridge strips to bass + vocal, then explodes.',
+    },
+  },
+  neosoul: {
+    bridge: {
+      harmonic: 'Most harmonically adventurous section: mode mixture (Dorian ↔ Aeolian), borrowed ♭III or ♭VI chords. Half-time Dilla drag. Chord voicings add 9ths and 11ths not used elsewhere. Stays rhythmically behind the beat.',
+      counter: 'Rhodes or guitar plays a new melodic counter-line during the bridge — this is the moment the instrumental voice takes over.',
+      preferred_bridge: ['Spoken Interlude / Monologue', 'Pre-Outro Vamp Build', 'Lyric Callback / Recontextualise', 'Confessional Drop'],
+      preferred_outro: ['Spiral Vamp', 'Counter-Melody Ascent', 'Harmonic Drift'],
+      preferred_verse2: ['Deeper Specific', 'The Other Side', 'Consequence'],
+      preferred_prechorus: ['Harmonic Pivot', 'Lyric Elevator', 'Whisper to Roar'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Drop Groove'],
+      examples: '"On & On" (Erykah Badu) — bridge is a spoken meditation over a single chord vamp. "Brown Skin" (India.Arie) — bridge deconstructs the groove to voice + guitar. Common "The Light" — bridge is the most vulnerable emotional turn.',
+    },
+  },
+  jazz: {
+    bridge: {
+      harmonic: 'AABA B-section: III7 → VI7 → II7 → V7 (cycle of 5ths into new key center). Tritone subs common: ♭II7 replaces V7. Modulates to a new tonal area and returns via ii-V-I. This is the harmonic adventure — not a rest, a journey.',
+      counter: 'The comping instrument (piano or guitar) breaks from accompaniment and plays a counter-melodic response during the bridge B-section.',
+      preferred_bridge: ['Left-Turn Narrative', 'Lyric Callback / Recontextualise', 'Emotional Reversal'],
+      preferred_outro: ['Harmonic Drift', 'Dialogue / Spoken Coda', 'Counter-Melody Ascent'],
+      preferred_verse2: ['The Other Side', 'Deeper Specific', 'Time Jump'],
+      preferred_prechorus: ['Harmonic Pivot', 'Question Drop', 'Tension Ramp'],
+      preferred_postchorus: ['Hook Echo', 'Ad-Lib Showcase', 'Breath and Reset'],
+      examples: '"In a Sentimental Mood" — B-section modulates from Dm to F major and back via cycle of 5ths. "All the Things You Are" — bridge cycles through 4 key areas in 8 bars. "Autumn Leaves" — B-section lands on unexpected ♭VII before resolving home.',
+    },
+  },
+  blues: {
+    bridge: {
+      harmonic: 'Turnaround (bars 11-12 of the 12-bar): I → ♭VII → ♭VI → V7 (descending bass line) OR I → VI7 → ii7 → V7. Guitar solo IS the bridge. The turnaround creates tension that pulls into the next verse.',
+      counter: 'Guitar answers the vocal in the turnaround — this call-and-response IS blues structure. The guitar is the bridge instrument.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Lyric Callback / Recontextualise', 'Escalation Climb'],
+      preferred_outro: ['Counter-Melody Ascent', 'Harmonic Drift', 'Spiral Vamp'],
+      preferred_verse2: ['Deeper Specific', 'Antagonist Voice', 'Consequence'],
+      preferred_prechorus: ['Call-Setup', 'Tension Ramp', 'Lyric Elevator'],
+      preferred_postchorus: ['Drop Groove', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"The Thrill Is Gone" (B.B. King) — turnaround lands on VI7 minor creating maximum tension. "Hoochie Coochie Man" — stop-time bridge before the last verse. "Sweet Home Chicago" — turnaround accelerates the groove into final verse.',
+    },
+  },
+  gospel: {
+    bridge: {
+      harmonic: 'CLIMAX — modulate up a whole step (Nashville move: I → II major with iii-vi-ii-V7 approach). Vamp on IV chord. Choir enters or doubles in octaves. The harmonic lift IS the spiritual lift — the modulation is the message.',
+      counter: 'Choir sings counter-melody AGAINST the lead — lead goes up, choir goes down. Call-and-response intensifies during the vamp.',
+      preferred_bridge: ['Escalation Climb', 'Pre-Outro Vamp Build', 'Rhythmic Breakdown'],
+      preferred_outro: ['Crowd Takeover', 'Spiral Vamp', 'Pre-Outro Vamp Build'],
+      preferred_verse2: ['Consequence', 'Zoom Out', 'Deeper Specific'],
+      preferred_prechorus: ['Lyric Elevator', 'Whisper to Roar', 'Call-Setup'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Breath and Reset', 'Drop Groove'],
+      examples: '"Oh Happy Day" — bridge modulates up and vamps endlessly, choir takeover. "I Never Loved a Man" (Aretha) — bridge is rhythmic percussion build that lifts the whole congregation. "Break Every Chain" — bridge is sustained single-chord vamp that builds for 2+ minutes.',
+    },
+  },
+  country: {
+    bridge: {
+      harmonic: '"The Turn" — stays on V7 for maximum unresolved tension, then releases to I for the final chorus. Or: moves to IV and stays, then V7 → I return. No key change. The harmony is simple — the emotional weight comes from the lyrics revealing something new.',
+      counter: 'Pedal steel or fiddle plays a counter-melody under the bridge vocal — the most emotional instrument in country leads here.',
+      preferred_bridge: ['Confessional Drop', 'Left-Turn Narrative', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Callback Resolution', 'Cold Stop', 'Spiral Vamp'],
+      preferred_verse2: ['Time Jump', 'Antagonist Voice', 'Consequence'],
+      preferred_prechorus: ['Lyric Elevator', 'Tension Ramp', 'Question Drop'],
+      preferred_postchorus: ['Hook Echo', 'Breath and Reset', 'Punchy Counter-Statement'],
+      examples: '"The Dance" (Garth Brooks) — bridge reveals the philosophical turn that reframes the whole song. "Before He Cheats" — bridge is the most specific, most violent verse. "Whiskey Glasses" — bridge doubles down on the emotional denial.',
+    },
+  },
+  rock: {
+    bridge: {
+      harmonic: '♭VI → ♭VII → I power move (the "Stadium Rock" chord sequence). Or: drop to I minor for darkness before returning to major. Half-step key modulation for the final chorus. The bridge earns the final chorus explosion.',
+      counter: 'Second guitar plays a contrasting melodic line — clean against distortion, or a sustained note while the rhythm guitar drives.',
+      preferred_bridge: ['Escalation Climb', 'Rhythmic Breakdown', 'Confessional Drop'],
+      preferred_outro: ['Cold Stop', 'Counter-Melody Ascent', 'Crowd Takeover'],
+      preferred_verse2: ['Consequence', 'Zoom Out', 'Deeper Specific'],
+      preferred_prechorus: ['Tension Ramp', 'Velocity Surge', 'Whisper to Roar'],
+      preferred_postchorus: ['Drop Groove', 'Hook Echo', 'Breath and Reset'],
+      examples: '"Under the Bridge" (RHCP) — bridge key shift into unexpected harmonic area. "Everlong" (Foo Fighters) — quiet bridge then full-band explosion back. "Don\'t Look Back in Anger" (Oasis) — bridge strips to piano then rebuilds.',
+    },
+  },
+  altrock: {
+    bridge: {
+      harmonic: 'Quiet-LOUD: strip to clean guitar + whispered vocal, then full distortion wall. ♭VI chord adds unexpected darkness. Or: drone on one chord and let the dynamics do the work. The bridge IS the contrast.',
+      counter: 'Bass takes a counter-melodic role when guitars go quiet — then falls back into the root when full band returns.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Confessional Drop', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Cold Stop', 'Harmonic Drift', 'Counter-Melody Ascent'],
+      preferred_verse2: ['The Other Side', 'Consequence', 'Deeper Specific'],
+      preferred_prechorus: ['Whisper to Roar', 'Tension Ramp', 'Question Drop'],
+      preferred_postchorus: ['Drop Groove', 'Punchy Counter-Statement', 'Breath and Reset'],
+      examples: '"Smells Like Teen Spirit" — quiet bridge, then full-band explosion that redefined a decade. "Mr. Brightside" — no bridge, sustained tension instead. "Fake Plastic Trees" — bridge is the most sparse, most devastating.',
+    },
+  },
+  edm: {
+    bridge: {
+      harmonic: 'Pre-drop breakdown: strip ALL harmonic content except one sustained synth note or pad on I. The absence of harmony IS the tension. Then the drop restores full harmonic power — the resolution after 32 bars of suspended silence.',
+      counter: 'A single melodic motif — the hook reduced to its simplest form — plays alone during the breakdown before the drop.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Emotional Reversal', 'Pre-Outro Vamp Build'],
+      preferred_outro: ['Cold Stop', 'Crowd Takeover', 'Spiral Vamp'],
+      preferred_verse2: ['Zoom Out', 'Deeper Specific', 'Consequence'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Harmonic Pivot'],
+      preferred_postchorus: ['Drop Groove', 'Hook Echo', 'Breath and Reset'],
+      examples: '"Levels" (Avicii) — 32-bar breakdown to a single melody, then drop. "Ghosts \'n\' Stuff" (Deadmau5) — filter sweep from silence into full-power drop. "One More Time" (Daft Punk) — bridge strips the groove to a single repeating phrase.',
+    },
+  },
+  funk: {
+    bridge: {
+      harmonic: 'Funk break / synth or guitar solo: tight groove on I or vi with chromatic approach chords (♭III→II→I passing motion). The harmony barely moves — the RHYTHM changes. Bridge is a rhythmic contrast, not a harmonic journey.',
+      counter: 'Horn section (brass) plays the bridge counter-melody — the rhythm section locks tighter while brass takes the melodic lead.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Pre-Outro Vamp Build', 'Escalation Climb'],
+      preferred_outro: ['Crowd Takeover', 'Spiral Vamp', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Deeper Specific', 'Consequence', 'Zoom Out'],
+      preferred_prechorus: ['Velocity Surge', 'Call-Setup', 'Tension Ramp'],
+      preferred_postchorus: ['Drop Groove', 'Ad-Lib Showcase', 'Punchy Counter-Statement'],
+      examples: '"Give Up the Funk" (Parliament) — bridge is pure call-and-response, horn section drives. "Super Freak" (Rick James) — bridge locks into a tighter syncopated figure. "September" (EW&F) — bridge is horn-section showcase over the same groove.',
+    },
+  },
+  soul: {
+    bridge: {
+      harmonic: 'Organ swell moment: ii7 → V7 → I with extra 7th extensions. Gospel turnaround (vi → ii → V7) adds depth. The bridge is the most emotionally saturated chord — add 9ths and 13ths here that weren\'t in the verse.',
+      counter: 'Background vocalists take over the response role — they stop being background and become equal voices in the bridge.',
+      preferred_bridge: ['Escalation Climb', 'Pre-Outro Vamp Build', 'Confessional Drop'],
+      preferred_outro: ['Spiral Vamp', 'Crowd Takeover', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Consequence', 'Deeper Specific', 'Zoom Out'],
+      preferred_prechorus: ['Lyric Elevator', 'Whisper to Roar', 'Call-Setup'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"Respect" (Aretha) — bridge is vocal ad-lib showcase, most technically demanding. "Ain\'t No Sunshine" — bridge single-phrase repetition that becomes a chant. "A Change Is Gonna Come" — bridge is the theological centre of the song.',
+    },
+  },
+  reggae: {
+    bridge: {
+      harmonic: 'Dub break: same chord (I or i → ♭VII alternation), but production transforms. Guitar drops out, bass locks with drums, heavy reverb/delay echoes the last phrase. The bridge is a texture change, not a harmonic one.',
+      counter: 'Melodica or flute carries the melodic line during the dub break — the rhythm instruments retreat and the melodic instrument leads.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Left-Turn Narrative', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Spiral Vamp', 'Harmonic Drift', 'Crowd Takeover'],
+      preferred_verse2: ['Deeper Specific', 'Zoom Out', 'Consequence'],
+      preferred_prechorus: ['Call-Setup', 'Tension Ramp', 'Question Drop'],
+      preferred_postchorus: ['Drop Groove', 'Breath and Reset', 'Hook Echo'],
+      examples: '"No Woman No Cry" — bridge is dub echo vamp, bass and drums carry. "Many Rivers to Cross" — bridge is a piano-led confessional. "Rivers of Babylon" — bridge is a pure melodic counter-statement.',
+    },
+  },
+  afrobeats: {
+    bridge: {
+      harmonic: 'I → IV → V → IV loop with intensified percussion — no modulation, the groove IS the harmony. Bridge adds talking drum, shekere, and more vocal texture. The polyrhythm gets more complex, not simpler.',
+      counter: 'Highlife guitar plays a more elaborate ostinato during the bridge — the repeating pattern becomes the emotional carrier.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Left-Turn Narrative', 'Pre-Outro Vamp Build'],
+      preferred_outro: ['Crowd Takeover', 'Spiral Vamp', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Deeper Specific', 'Consequence', 'Zoom Out'],
+      preferred_prechorus: ['Velocity Surge', 'Call-Setup', 'Tension Ramp'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Drop Groove', 'Breath and Reset'],
+      examples: '"Essence" (Wizkid) — bridge is pure percussion build then release. "Last Last" (Burna Boy) — bridge strips to drums and bass, then rebuilds with layers. "Ye" (Burna Boy) — bridge is the most vulnerable vocal moment in the song.',
+    },
+  },
+  latin: {
+    bridge: {
+      harmonic: 'Clave continues through bridge but harmony shifts to relative major/minor. Montuno section: repeated 2-chord vamp (I–V or i–♭VII) where the clave and piano lock. Modulate up 2-3 semitones via chromatic bass approach: IV→V→I in new key.',
+      counter: 'Brass section (trumpets, trombones) takes the melodic counter during the bridge — the montuno piano answers them.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Pre-Outro Vamp Build', 'Escalation Climb'],
+      preferred_outro: ['Crowd Takeover', 'Spiral Vamp', 'Callback Resolution'],
+      preferred_verse2: ['Deeper Specific', 'Consequence', 'The Other Side'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Drop Groove', 'Punchy Counter-Statement'],
+      examples: '"Vivir Mi Vida" (Marc Anthony) — bridge is pure salsa brass + clave break. "Bailando" — bridge adds timbales/congas complexity, rhythm IS the transition. "Bésame Mucho" — bridge returns to tonic via chromatic descent.',
+    },
+  },
+  kpop: {
+    bridge: {
+      harmonic: 'Rap break over relative minor or borrowed parallel-key chords. Key change UP +1 or +2 semitones before final chorus — this is the K-pop non-negotiable. The harmonic lift coincides with the emotional peak and choreography climax.',
+      counter: 'Synth or string post-bridge line plays a counter-melody that re-harmonises the hook in the new key, preparing the final chorus.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Left-Turn Narrative', 'Escalation Climb'],
+      preferred_outro: ['Cold Stop', 'Crowd Takeover', 'Callback Resolution'],
+      preferred_verse2: ['Deeper Specific', 'Consequence', 'The Other Side'],
+      preferred_prechorus: ['Tension Ramp', 'Velocity Surge', 'Harmonic Pivot'],
+      preferred_postchorus: ['Hook Echo', 'Ad-Lib Showcase', 'Punchy Counter-Statement'],
+      examples: '"Dynamite" (BTS) — bridge is rap break then key change up before final chorus. "Pink Venom" (BLACKPINK) — bridge adds a contrasting melodic section. "Attention" (NewJeans) — bridge strips the K-pop formula, minimal and unexpected.',
+    },
+  },
+  ss: {
+    bridge: {
+      harmonic: 'Relative minor shift (I→vi) or unexpected deceptive cadence (V→vi instead of V→I). Often a capo change for tonal shift. The harmony is the simplest in the song — the lyric revelation carries all the weight.',
+      counter: 'Acoustic guitar fingerpicking pattern changes for the bridge — a new pattern becomes the emotional signal. Cello or second acoustic voice enters only here.',
+      preferred_bridge: ['Confessional Drop', 'Spoken Interlude / Monologue', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Dialogue / Spoken Coda', 'Callback Resolution', 'Harmonic Drift'],
+      preferred_verse2: ['Deeper Specific', 'The Other Side', 'Time Jump'],
+      preferred_prechorus: ['Question Drop', 'Lyric Elevator', 'Whisper to Roar'],
+      preferred_postchorus: ['Breath and Reset', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"Fast Car" (Tracy Chapman) — bridge is a lyrical revelation over the same harmonic loop. "The Night Will Always Win" (Manchester Orchestra) — bridge is a whispered confession. "The Blower\'s Daughter" — bridge strips to a single note held.',
+    },
+  },
+  punk: {
+    bridge: {
+      harmonic: 'I → I → I → I (pure power chord drive) or sudden IV→V→I crash. Bridge may drop to silence for 1 bar then explode back. The "anti-bridge" — no harmonic complexity, just maximum energy disruption.',
+      counter: 'There is no counter-melody. The bridge IS the disruption. Drums and bass lock harder as guitars stop.',
+      preferred_bridge: ['Escalation Climb', 'Rhythmic Breakdown', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Cold Stop', 'Crowd Takeover', 'Callback Resolution'],
+      preferred_verse2: ['Consequence', 'Antagonist Voice', 'Zoom Out'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Drop Groove', 'Punchy Counter-Statement', 'Breath and Reset'],
+      examples: '"God Save the Queen" (Sex Pistols) — bridge is the loudest, most hostile moment. "Basket Case" (Green Day) — bridge drops to clean guitar then explodes back. "I Wanna Be Sedated" — no bridge, one constant assault.',
+    },
+  },
+  tvmusical: {
+    bridge: {
+      harmonic: 'Dramatic modulation up 1-3 semitones for the climax — usually the "+3 semitone theatrical key change." Unexpected borrowed chords for emotional revelation. The bridge is where the CHARACTER changes — the harmony mirrors their internal shift.',
+      counter: 'Full orchestral counter-melody during the bridge — strings or brass plays a dramatic answer to the vocal.',
+      preferred_bridge: ['Escalation Climb', 'Left-Turn Narrative', 'Emotional Reversal'],
+      preferred_outro: ['Callback Resolution', 'Dialogue / Spoken Coda', 'Cold Stop'],
+      preferred_verse2: ['Consequence', 'The Other Side', 'Time Jump'],
+      preferred_prechorus: ['Lyric Elevator', 'Whisper to Roar', 'Harmonic Pivot'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"Defying Gravity" (Wicked) — bridge modulates up 3 semitones to the climax that changes the character. "Being Alive" (Company) — bridge is the emotional core of the entire show. "Seasons of Love" (RENT) — bridge adds new melodic counter-line over the whole cast.',
+    },
+  },
+  reggaeton: {
+    bridge: {
+      harmonic: 'Dembow pattern continues unbroken — bridge does NOT drop the boom-ch-boom-chick. Harmony shifts to relative minor (i↔♭III) or borrowed ♭VI for darkness. Often a +2 semitone key change before the final perreo drop. Auto-tune melodic break or a guest verse in a contrasting register.',
+      counter: 'Reggaeton synth lead (the "rosalía" lead or a marimba pluck) takes the melodic counter while the dembow snare drives unchanged.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Pre-Outro Vamp Build', 'Left-Turn Narrative'],
+      preferred_outro: ['Crowd Takeover', 'Cold Stop', 'Spiral Vamp'],
+      preferred_verse2: ['Deeper Specific', 'Antagonist Voice', 'The Other Side'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Drop Groove', 'Hook Echo', 'Ad-Lib Showcase'],
+      examples: '"Despacito" (Luis Fonsi/Daddy Yankee) — bridge is the rapped Daddy Yankee verse contrasting the sung hook. "Tusa" (Karol G/Nicki Minaj) — bridge is the English rap break against the Spanish hook. "Con Altura" (Rosalía/J Balvin) — bridge strips the dembow and modulates the synth lead before final drop.',
+    },
+  },
+  folk: {
+    bridge: {
+      harmonic: 'Modal shift: Mixolydian ↔ Dorian, or stays diatonic but moves to relative minor (I→vi). The bridge often introduces a single new chord (♭VII or iv) that was absent from the rest of the song. No key changes — folk earns weight from lyrical revelation, not modulation.',
+      counter: 'Fiddle, mandolin, or banjo plays a counter-melodic line during the bridge — the lead instrument becomes a second voice answering the vocal.',
+      preferred_bridge: ['Confessional Drop', 'Lyric Callback / Recontextualise', 'Left-Turn Narrative', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Callback Resolution', 'Harmonic Drift', 'Dialogue / Spoken Coda'],
+      preferred_verse2: ['Time Jump', 'The Other Side', 'Deeper Specific'],
+      preferred_prechorus: ['Question Drop', 'Lyric Elevator', 'Tension Ramp'],
+      preferred_postchorus: ['Breath and Reset', 'Hook Echo', 'Callback Resolution'],
+      examples: '"The Times They Are A-Changin\'" (Dylan) — bridge is the moral pivot where the song addresses the listener directly. "Hallelujah" (Leonard Cohen) — each verse functions as a bridge, escalating the theological weight. "The Boxer" (Simon & Garfunkel) — instrumental bridge with the famous "lie-la-lie" chant takes the song to its widest emotional point.',
+    },
+  },
+  metal: {
+    bridge: {
+      harmonic: 'Breakdown chord — chugging on ♭II or open low E with palm-mute syncopation. Or: I→♭VI→♭VII→I "Iron Maiden gallop." Modulate down a semitone (rare in pop, common in metal) for darkness. The bridge often features the SOLO over a sus2 or dim7 chord progression that wouldn\'t fit anywhere else in the song.',
+      counter: 'Lead guitar takes a melodic solo during the bridge — twin-guitar harmonies (in 3rds or 6ths) for melodic metal, or a single shredding line for thrash/death.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Escalation Climb', 'Confessional Drop'],
+      preferred_outro: ['Cold Stop', 'Counter-Melody Ascent', 'Spiral Vamp'],
+      preferred_verse2: ['Antagonist Voice', 'Consequence', 'Deeper Specific'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Drop Groove', 'Punchy Counter-Statement', 'Hook Echo'],
+      examples: '"Master of Puppets" (Metallica) — clean bridge with melodic solo, then full-tilt breakdown back. "Painkiller" (Judas Priest) — bridge is twin-guitar harmony solo over double-kick. "Tornado of Souls" (Megadeth) — bridge solo is the most-discussed solo in metal, modulates through unexpected keys.',
+    },
+  },
+  parody: {
+    bridge: {
+      harmonic: 'Mimics whatever pop/rock bridge convention the source genre uses — borrowed ♭VI→♭VII→I for pop parody, half-step modulation for power-ballad parody. The bridge is where the JOKE PIVOTS: the parody reveals its sharpest punchline or breaks the fourth wall. Harmony is intentionally formulaic to set up the lyric subversion.',
+      counter: 'Counter-melody often becomes part of the joke — a saxophone solo where one wouldn\'t normally appear, or an absurdly serious orchestral line under a ridiculous lyric.',
+      preferred_bridge: ['Left-Turn Narrative', 'Lyric Callback / Recontextualise', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Callback Resolution', 'Cold Stop', 'Dialogue / Spoken Coda'],
+      preferred_verse2: ['Antagonist Voice', 'Time Jump', 'The Other Side'],
+      preferred_prechorus: ['Tension Ramp', 'Question Drop', 'Call-Setup'],
+      preferred_postchorus: ['Hook Echo', 'Punchy Counter-Statement', 'Breath and Reset'],
+      examples: '"Amish Paradise" (Weird Al) — bridge mirrors Coolio\'s spoken section but flips it into pun territory. "White & Nerdy" — bridge is a fake-aggressive rap break that doubles down on the joke. "The Saga Begins" — bridge is the dramatic emotional turn that takes the parody seriously enough to land.',
+    },
+  },
+  comedy: {
+    bridge: {
+      harmonic: 'Functional simple harmony (I-IV-V or I-vi-IV-V) — bridge often shifts to a "serious" key (relative minor) to set up the punchline contrast. Or stays in the same key but slows down for a fake-emotional moment that gets undercut. The harmony serves the joke timing, not the melody.',
+      counter: 'A "straight man" instrument (orchestral strings, somber piano) plays the counter-melody to highlight the absurdity above it.',
+      preferred_bridge: ['Spoken Interlude / Monologue', 'Left-Turn Narrative', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Cold Stop', 'Dialogue / Spoken Coda', 'Callback Resolution'],
+      preferred_verse2: ['The Other Side', 'Antagonist Voice', 'Time Jump'],
+      preferred_prechorus: ['Question Drop', 'Call-Setup', 'Tension Ramp'],
+      preferred_postchorus: ['Hook Echo', 'Punchy Counter-Statement', 'Breath and Reset'],
+      examples: '"The Internet Is for Porn" (Avenue Q) — bridge is the spoken realisation that pivots the song. "I\'m Just Ken" (Barbie) — bridge drops to spoken vulnerability before the rock explosion. "Dick in a Box" (Lonely Island) — bridge is the fake-romantic key-change moment that sells the joke.',
+    },
+  },
+  children: {
+    bridge: {
+      harmonic: 'Stays in the same key — children\'s songs prize predictability. Bridge often introduces ONE new chord (commonly IV or V7) that signals "something different is happening." Tempo may slow for a "calm down" bridge or speed up for a "get up and dance" bridge. Repetition is structural, not lazy — the bridge teaches a new pattern.',
+      counter: 'A new instrument enters during the bridge — a kazoo, marimba, or character voice — that becomes the bridge identity and is referenced again in the outro.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Lyric Callback / Recontextualise', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Callback Resolution', 'Crowd Takeover', 'Cold Stop'],
+      preferred_verse2: ['Deeper Specific', 'Time Jump', 'The Other Side'],
+      preferred_prechorus: ['Call-Setup', 'Tension Ramp', 'Question Drop'],
+      preferred_postchorus: ['Hook Echo', 'Breath and Reset', 'Drop Groove'],
+      examples: '"Baby Shark" — bridge is the family-introduction sequence that teaches the song\'s pattern. "Let It Go" (Frozen) — bridge is the harmonic and emotional climax that earns the final chorus. "We Don\'t Talk About Bruno" (Encanto) — bridge layers all character voices into a counterpoint.',
+    },
+  },
+  brazilian: {
+    bridge: {
+      harmonic: 'Bossa: most harmonically adventurous genre on earth. Bridge cycles through 3-4 key areas via secondary dominants (V/ii, V/V, V/vi). Maj7, m7, 7♭9, 9♯11 voicings throughout. Samba bridge: tight 2-chord vamp (i↔V7) where the surdo and tamborim drive. MPB bridge: modulates via mediant relationships (I→♭III maj7).',
+      counter: 'Bossa: classical guitar plays a contrapuntal melodic line. Samba: cavaquinho or mandolin takes the counter. MPB: cuíca or pandeiro accents the rhythmic counter.',
+      preferred_bridge: ['Left-Turn Narrative', 'Lyric Callback / Recontextualise', 'Pre-Outro Vamp Build'],
+      preferred_outro: ['Harmonic Drift', 'Spiral Vamp', 'Counter-Melody Ascent'],
+      preferred_verse2: ['The Other Side', 'Deeper Specific', 'Time Jump'],
+      preferred_prechorus: ['Harmonic Pivot', 'Lyric Elevator', 'Question Drop'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Drop Groove'],
+      examples: '"Garota de Ipanema" (Jobim) — bridge modulates from F maj to D♭ maj via Gm7-C7 pivot, the most studied bridge in jazz. "Águas de Março" (Jobim/Elis) — bridge is a list-poem over descending chromatic harmony. "Mas Que Nada" (Jorge Ben) — samba bridge tightens the rhythm and adds horn-section call-and-response.',
+    },
+  },
+  amapiano: {
+    bridge: {
+      harmonic: 'Log drum and shaker continue unbroken through the bridge — never strip the rhythm in amapiano. Harmony shifts to relative minor (I→vi) or adds a sustained ♭VII pad. Often a vocal hook gets "sliced and stretched" during the bridge — Auto-Tune phrase repetition with delay. The bridge is a TEXTURE shift, not a structural break.',
+      counter: 'Mid-range synth pad or piano stab plays a melodic counter during the bridge — the log drum holds the floor while the pad sings above.',
+      preferred_bridge: ['Pre-Outro Vamp Build', 'Rhythmic Breakdown', 'Left-Turn Narrative'],
+      preferred_outro: ['Spiral Vamp', 'Counter-Melody Ascent', 'Harmonic Drift'],
+      preferred_verse2: ['Deeper Specific', 'Zoom Out', 'The Other Side'],
+      preferred_prechorus: ['Velocity Surge', 'Tension Ramp', 'Call-Setup'],
+      preferred_postchorus: ['Drop Groove', 'Ad-Lib Showcase', 'Hook Echo'],
+      examples: '"Mnike" (Tyler ICU/DJ Maphorisa) — bridge thickens the log drum and adds layered vocal chops. "Asibe Happy" (Kabza De Small/Ami Faku) — bridge is the most emotional vocal moment over softened percussion. "Woza" (Mr JazziQ) — bridge introduces a new bass slide and re-pitches the hook.',
+    },
+  },
+  dancehall: {
+    bridge: {
+      harmonic: 'One-drop or steppers riddim continues — same chord (often a single i7 or i↔♭VII alternation) throughout. Bridge is delivered by a different toaster/MC OR by the same artist in a different vocal mode (sing-jay → fast chat → spoken). Harmonic shift is rare — dancehall bridges are RHYTHMIC and VOCAL contrasts.',
+      counter: 'Synth horn stab or melodica plays a melodic counter during the bridge — the riddim never moves, so the horns mark the section change.',
+      preferred_bridge: ['Rhythmic Breakdown', 'Left-Turn Narrative', 'Pre-Outro Vamp Build'],
+      preferred_outro: ['Crowd Takeover', 'Cold Stop', 'Spiral Vamp'],
+      preferred_verse2: ['Antagonist Voice', 'Deeper Specific', 'Consequence'],
+      preferred_prechorus: ['Call-Setup', 'Velocity Surge', 'Tension Ramp'],
+      preferred_postchorus: ['Drop Groove', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"Dem Bow" (Shabba Ranks) — the bridge IS the rhythmic blueprint that reggaeton later borrowed. "Murder She Wrote" (Chaka Demus & Pliers) — bridge switches from sing-jay to fast chat over the same riddim. "Romping Shop" (Vybz Kartel/Spice) — bridge swaps lead vocalists, riddim never moves.',
+    },
+  },
+  bollywood: {
+    bridge: {
+      harmonic: 'Antara section (the Indian "bridge" equivalent): modulates UP via mediant — moves from sthayi (verse) to a higher tessitura with a new raga colour. Often introduces a borrowed komal (flat) note from the parallel raga. Tabla maintains the taal (cycle) but a new instrumental line takes the lead.',
+      counter: 'Sitar, sarangi, bansuri, or shehnai plays a counter-melody during the antara — Bollywood treats the bridge as the showcase moment for the orchestral or folk-instrument soloist.',
+      preferred_bridge: ['Escalation Climb', 'Pre-Outro Vamp Build', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Spiral Vamp', 'Crowd Takeover', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Deeper Specific', 'The Other Side', 'Time Jump'],
+      preferred_prechorus: ['Lyric Elevator', 'Tension Ramp', 'Harmonic Pivot'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Drop Groove'],
+      examples: '"Tum Hi Ho" (Aashiqui 2) — antara modulates up and the strings take the melodic lead. "Chaiyya Chaiyya" (Dil Se) — bridge is a percussion-led rhythmic break that adds dholak intensity. "Kal Ho Naa Ho" (title track) — antara introduces the philosophical pivot before the final mukhda.',
+    },
+  },
+  arabesque: {
+    bridge: {
+      harmonic: 'Maqam-based modal modulation — typically shifts from one maqam family to another via a shared pivot tone (Hijaz → Bayati, Rast → Saba). Quarter-tone (sika, half-flat) inflections appear in the bridge that were absent in the verse. Tempo often slackens into rubato (free time) for a vocal taqsim (improvised solo).',
+      counter: 'Oud, ney (reed flute), or qanun plays the bridge taqsim — the melodic instrument improvises a counter-line that responds to the vocalist\'s last phrase.',
+      preferred_bridge: ['Confessional Drop', 'Pre-Outro Vamp Build', 'Lyric Callback / Recontextualise', 'Spoken Interlude / Monologue'],
+      preferred_outro: ['Harmonic Drift', 'Spiral Vamp', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Deeper Specific', 'The Other Side', 'Consequence'],
+      preferred_prechorus: ['Lyric Elevator', 'Whisper to Roar', 'Question Drop'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Breath and Reset'],
+      examples: '"Enta Omri" (Umm Kulthum) — the bridge is the maqam modulation moment that Arab audiences wait an hour for. "Nour El Ein" (Amr Diab) — bridge introduces a new oud counter-melody and modulates briefly into Hijaz. "Habibi Ya Eini" — bridge is a vocal mawwāl (improvised passage) over sustained drone.',
+    },
+  },
+  mandopop: {
+    bridge: {
+      harmonic: 'Often the most dramatic key change in any modern pop tradition: +1 to +3 semitone modulation via secondary dominant (V/V → I in new key). Bridge introduces extended chords (maj7, add9) absent from the rest of the song. Sometimes a "rap break" — but the rap is highly melodic and rides the existing chord progression.',
+      counter: 'String section (often Erhu for Chinese-coded ballads, full strings for cosmopolitan ballads) plays a sweeping counter-melody during the bridge — the cinematic moment.',
+      preferred_bridge: ['Escalation Climb', 'Confessional Drop', 'Emotional Reversal', 'Lyric Callback / Recontextualise'],
+      preferred_outro: ['Callback Resolution', 'Crowd Takeover', 'Counter-Melody Ascent'],
+      preferred_verse2: ['Consequence', 'Deeper Specific', 'Time Jump'],
+      preferred_prechorus: ['Lyric Elevator', 'Tension Ramp', 'Harmonic Pivot'],
+      preferred_postchorus: ['Ad-Lib Showcase', 'Hook Echo', 'Punchy Counter-Statement'],
+      examples: '"童話" (Fairy Tale, Michael Wong) — bridge modulates up and strings sweep into the climactic final chorus. "說好不哭" (Won\'t Cry, Jay Chou/Ashin) — bridge is the duet pivot where both vocalists trade emotional lines. "光年之外" (Light Years Away, G.E.M.) — bridge is the harmonic and dynamic peak before the final chorus.',
+    },
+  },
+};
+
+module.exports = { GENRE_SECTION_DNA };
