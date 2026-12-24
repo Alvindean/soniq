@@ -5,13 +5,13 @@
 const PARTNERS = {
   distrokid: {
     base: 'https://distrokid.com/vip/seven/',
-    code: 'soniq',
+    code: '9879347',
     name: 'DistroKid',
     rel: 'nofollow sponsored',
   },
   tunecorepartner: {
     base: 'https://www.tunecore.com/',
-    code: 'SONIQ20',
+    code: '',
     name: 'TuneCore',
     rel: 'nofollow sponsored',
   },
